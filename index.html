@@ -187,11 +187,35 @@ button{font-family:var(--font-serif);font-size:0.9rem;letter-spacing:0.06em;padd
 .info-card .row span:first-child{color:var(--muted);white-space:nowrap;}
 .info-card .row span:last-child{color:var(--strong);font-family:var(--font-serif);text-align:right;}
 .main .topbar{justify-content:flex-start;}
-.board{aspect-ratio:1/1;grid-template-rows:repeat(4,1fr);}
+.board{aspect-ratio:1/1;grid-template-rows:repeat(4,1fr);container-type:inline-size;margin:0 auto;}
+/* 桌機：方盤邊長由 fitBoard() 依視窗高度決定，整張盤一屏可見 */
+@media(min-width:981px){
+  h1{font-size:1.35rem;margin-bottom:0;}
+  .subtitle{margin-bottom:10px;}
+  .subtitle::after{display:none;}
+  body{padding-top:12px;}
+  .main .topbar{padding:6px 12px;gap:8px;margin-bottom:10px;}
+  .main .topbar .btn-ghost{padding:5px 11px;font-size:0.78rem;}
+  .board.v .star-row.majors .star{font-size:clamp(0.9rem,2.5cqw,1.32rem);}
+  .board.v .star-row.lucky .star{font-size:clamp(0.74rem,1.9cqw,1rem);}
+  .board.v .star-row.minor .star,.board.v .star-row.flow .star{font-size:clamp(0.62rem,1.5cqw,0.8rem);}
+  .board.v .star-row.majors .bri{font-size:clamp(0.6rem,1.45cqw,0.78rem);}
+  .board.v .hua{font-size:clamp(0.64rem,1.5cqw,0.8rem);}
+  .board:not(.v) .star-row.majors .star{font-size:clamp(0.86rem,2.1cqw,1.12rem);}
+  .board .cell{min-height:0;}
+  .board.fit{aspect-ratio:auto;grid-template-rows:repeat(4,minmax(var(--cellH,150px),auto));}
+  .board.dense .center .row{font-size:0.7rem;padding:1px 0;}
+  .board.fit .center{contain:size;min-height:0;}
+  .board.dense .center .fnbtns{display:none;}
+  .board .cell .pname{font-size:clamp(0.7rem,1.5cqw,0.8rem);}
+  .center{padding:clamp(8px,1.6cqw,14px) clamp(10px,1.8cqw,16px);}
+}
 .center .sub{font-size:0.72rem;color:var(--muted);text-align:center;letter-spacing:0.08em;margin-top:-2px;}
 
 /* ===== 星曜直排 ===== */
-.board.v .stars{gap:4px;}
+.board.v .stars{flex-direction:row;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:4px 3px;}
+.board.v .star-row{display:contents;}
+.board.v .star-row.majors .star:last-of-type{margin-right:3px;}
 .board.v .star-row{flex-wrap:wrap;gap:3px 2px;align-items:flex-start;}
 .board.v .star{flex-direction:column;align-items:center;white-space:normal;line-height:1.05;}
 .board.v .star .vn{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:0.04em;}
@@ -212,6 +236,14 @@ button{font-family:var(--font-serif);font-size:0.9rem;letter-spacing:0.06em;padd
   .board.v .star-row.minor .star,.board.v .star-row.flow .star{font-size:0.72rem;}
 }
 .board.v .cell>.dx{display:none;}
+.hus{display:contents;}
+.board.v .hus{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;max-width:2.7em;margin-top:2px;}
+.board.v .hus .hua{margin:0;}
+/* 宮名列改為流式置底，避免層數多時蓋到星曜 */
+.board .cell{padding-bottom:3px;}
+.board .cell .footer{position:static;margin-top:auto;padding-top:2px;}
+.board .cell .footer .proles{gap:2px;}
+.board .cell .prole{font-size:clamp(0.5rem,1.15cqw,0.66rem);padding:0 2px;line-height:1.35;}
 .cell .fr{display:inline-flex;gap:5px;align-items:baseline;white-space:nowrap;flex-shrink:0;margin-left:4px;}
 .cell .footer .proles{min-width:0;}
 .cell .fr .dx2{color:var(--accent);font-size:0.6rem;}
@@ -1353,7 +1385,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 
 </script>
 <script>
-const TOOL_VERSION = '1.7.0';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
+const TOOL_VERSION = '1.7.1';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
 const E = window.ziweiEngine;
 const $ = id => document.getElementById(id);
 (function(){ const s=document.getElementById('subtitle'); if(s) s.textContent += ' · v'+TOOL_VERSION; })();
@@ -1362,6 +1394,21 @@ let STAR_DIR='v';
 try{ const sd=localStorage.getItem('zw_starDir'); if(sd==='h'||sd==='v') STAR_DIR=sd; }catch(e){}
 function syncStarDirBtn(){ const b=document.getElementById('starDirBtn'); if(b) b.textContent=STAR_DIR==='v'?'⇅ 直排':'⇆ 橫排'; }
 document.addEventListener('DOMContentLoaded',syncStarDirBtn); syncStarDirBtn();
+// 桌機：方盤邊長＝min(右欄寬, 視窗高 − 盤上緣 − 留白)，讓整張盤一屏看完
+function fitBoard(){
+  const b=document.getElementById('board'); if(!b) return;
+  if(window.innerWidth<=980 || b.classList.contains('hidden')){ b.style.width=''; b.classList.remove('fit'); return; }
+  b.style.width=''; b.classList.remove('fit');
+  const colW=b.parentElement.clientWidth;
+  const top=b.getBoundingClientRect().top+window.scrollY;
+  const avail=window.innerHeight-top-14;
+  const side=Math.max(520,Math.min(colW,avail));
+  let w=side;
+  const apply=x=>{ b.style.width=x+'px'; b.style.setProperty('--cellH',Math.floor((x-4)/4)+'px'); };
+  b.classList.add('fit'); apply(w);
+  for(let i=0;i<4 && b.offsetHeight>avail && w>520;i++){ w=Math.max(520,w-(b.offsetHeight-avail)-4); apply(w); } // 內容撐高時再收邊長
+}
+window.addEventListener('resize',()=>{ clearTimeout(window.__fbT); window.__fbT=setTimeout(fitBoard,80); });
 document.getElementById('starDirBtn').onclick=()=>{
   STAR_DIR=STAR_DIR==='v'?'h':'v';
   try{ localStorage.setItem('zw_starDir',STAR_DIR); }catch(e){}
@@ -1513,12 +1560,15 @@ function render(){
     const cls=TYPE_CLS[s.type]||'misc';
     let h=`<span class="star ${cls}"><span class="vn">${s.name}</span>`;
     if(s.brightness) h+=`<span class="bri">${s.brightness}</span>`;
-    h+=huaBadges(s.name)+'</span>';
+    const hb=huaBadges(s.name); if(hb) h+=`<span class="hus">${hb}</span>`;
+    h+='</span>';
     return h;
   };
 
   const board=$('board'); board.innerHTML=''; board.classList.remove('hidden');
   board.classList.toggle('v', STAR_DIR==='v');
+  board.classList.toggle('dense', ['流月盤','流日盤','流時盤'].includes(pt));
+  requestAnimationFrame(fitBoard);
 
   for(let z=0;z<12;z++){
     const p=c.palaces[z];
