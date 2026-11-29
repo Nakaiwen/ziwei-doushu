@@ -51,7 +51,15 @@ h1{font-family:var(--font-serif);font-size:1.7rem;font-weight:600;text-align:cen
 .pan-radios{display:inline-flex;flex-wrap:wrap;gap:2px 12px;align-items:center;}
 .pan-radios label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-family:var(--font-serif);
   font-size:0.86rem;color:var(--text);letter-spacing:0.04em;white-space:nowrap;}
-.pan-radios input{width:15px;height:15px;margin:0;accent-color:var(--gold);cursor:pointer;}
+.pan-radios input{appearance:none;-webkit-appearance:none;width:15px;height:15px;margin:0;cursor:pointer;
+  border:1.5px solid var(--muted);border-radius:50%;background:#fff;display:inline-grid;place-content:center;flex-shrink:0;}
+.pan-radios input::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);transform:scale(0);transition:transform .12s;}
+.pan-radios input:checked{border-color:var(--gold);}
+.pan-radios input:focus{outline:none;}
+.topbar .pan-radios input{padding:0;border-radius:50%;width:15px;height:15px;border:1.5px solid var(--muted);}
+.topbar .pan-radios input:checked{border-color:var(--gold);}
+.pan-radios input:focus-visible{box-shadow:0 0 0 2px rgba(168,137,78,0.35);}
+.pan-radios input:checked::before{transform:scale(1);}
 .pan-radios label.on{color:var(--gold);font-weight:600;}
 
 /* 輸入卡 */
@@ -1071,7 +1079,8 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
     7: [6, 2],                          // 辛：魁午 鉞寅
     8: [3, 5], 9: [3, 5]                // 壬癸：魁卯 鉞巳
   };
-  // 生年四化（年干 → {星:化}）。2026-11-21 Nakai 裁定改採占驗派（范振木附盤實證）：庚干＝太陽祿、武曲權、天同科、天相忌；其餘九干與中州版相同
+  // 生年四化（年干 → {星:化}）。採占驗派：范振木〈祿存擎羊陀羅及四化位置圖〉十干全表（2026-11-29 Nakai 提供原表逐格核對一致，含祿存／擎羊／陀羅）。
+  // 與中州通行版差異：甲科文曲、庚科天同忌天相、辛科武曲、壬科天府
   const SI_HUA = {
     0: { 廉貞: '祿', 破軍: '權', 文曲: '科', 太陽: '忌' },
     1: { 天機: '祿', 天梁: '權', 紫微: '科', 太陰: '忌' },
@@ -1395,7 +1404,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 
 </script>
 <script>
-const TOOL_VERSION = '1.7.2';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
+const TOOL_VERSION = '1.8.0';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
 const E = window.ziweiEngine;
 const $ = id => document.getElementById(id);
 (function(){ const s=document.getElementById('subtitle'); if(s) s.textContent += ' · v'+TOOL_VERSION; })();
@@ -1448,7 +1457,7 @@ let CHART=null;               // 目前命盤資料，盤別切換時不必重�
 function xiaoZhiOf(age){
   return CHART.xiaoForward?(CHART.xiaoStart+age-1)%12:((CHART.xiaoStart-(age-1))%12+12)%12;
 }
-function activeHua(){
+function activeHuaFull(){
   const pt=$('panType').value;
   const layers=[{prefix:'',zhi:-1,hua:CHART.huaMap}]; // 生年層永遠在底
   let liuStars=null, rows='';
@@ -1510,6 +1519,31 @@ function activeHua(){
     }
   }
   return {panType:pt, layers:layers, liuStars:liuStars, rows:rows};
+}
+// 盤別複選：PAN_SEL＝勾選的層；隱藏的 #panType 固定為「勾選中最深的一層」，運限年份推算沿用該層邏輯，
+// 再依勾選把未勾的層過濾掉（例：只勾本命＋流年 → 只疊生年＋流年四化，不疊大限、小限）
+const PAN_ORDER=['本命盤','大限盤','小限盤','流年盤','流月盤','流日盤','流時盤'];
+const PAN_PREFIX={本命盤:'',大限盤:'限',小限盤:'小',流年盤:'流',流月盤:'月',流日盤:'日',流時盤:'時'};
+let PAN_SEL=new Set(['本命盤']);
+const deepestPan=set=>{ let d='本命盤'; PAN_ORDER.forEach(p=>{ if(set.has(p)) d=p; }); return d; };
+const chainUpTo=pt=>new Set(PAN_ORDER.slice(0,PAN_ORDER.indexOf(pt)+1));
+function activeHua(){
+  // 外部改了 #panType（例如讀檔還原）→ 勾選改為該盤的完整鏈
+  if($('panType').value!==deepestPan(PAN_SEL)) PAN_SEL=chainUpTo($('panType').value);
+  const A=activeHuaFull();
+  const full=chainUpTo(A.panType);
+  const allOn=[...full].every(p=>PAN_SEL.has(p));
+  const keep=new Set([...PAN_SEL].map(p=>PAN_PREFIX[p]));
+  const layers=A.layers.filter(L=>keep.has(L.prefix));
+  const liuStars=PAN_SEL.has('流年盤')?A.liuStars:null;
+  let rows=A.rows;
+  if(!allOn){
+    rows=layers.filter(L=>L.prefix).map(L=>{ const lab=LAYER_LABEL[L.prefix];
+      return `<div class="row"><span>${lab}命宮</span><span>${E.ZHI[L.zhi]}（${pName(L.zhi)}）</span></div>`+
+             `<div class="row"><span>${lab}四化</span><span>${huaMapText(L.hua)}</span></div>`; }).join('');
+  }
+  const label=PAN_SEL.size? PAN_ORDER.filter(p=>PAN_SEL.has(p)).map(p=>p.replace('盤','')).join('＋') : '（未勾選）';
+  return {panType:A.panType, panLabel:label, layers:layers, liuStars:liuStars, rows:rows};
 }
 
 // 四化標籤：白字色底，字首=層級（生年無字首，其餘為 限/小/流/月/日/時）
@@ -1620,7 +1654,7 @@ function render(){
   const inp=c.input;
   const huaTxt=Object.keys(c.huaMap).map(k=>`${k}${c.huaMap[k]}`).join('　');
   const infoRows=
-    `<div class="row"><span>盤別</span><span style="color:var(--gold);font-weight:600">${A.panType}</span></div>`+
+    `<div class="row"><span>盤別</span><span style="color:var(--gold);font-weight:600">${A.panLabel}</span></div>`+
     `<div class="row"><span>性別 / 陰陽</span><span>${c.yinYangGender}</span></div>`+
     `<div class="row"><span>五行局</span><span>${c.juName}</span></div>`+
     `<div class="row"><span>生肖 / 虛歲</span><span>${c.zodiac}　${CUR_YEAR-c.lunar.lYear+1}歲</span></div>`+
@@ -1631,12 +1665,12 @@ function render(){
   // 左欄：命主資訊（完整）
   const info=$('info'); info.classList.remove('hidden');
   info.innerHTML=`<h3>${$('name').value||'命主'}</h3>`+infoRows+
-    (A.rows?`<h4>${A.panType} · 運限</h4>`+A.rows:'');
+    (A.rows?`<h4>${A.panLabel} · 運限</h4>`+A.rows:'');
   // 中宮：精簡版（姓名＋盤別＋當下這層四化）
   center.innerHTML=
     `<h3 class="nm">${$('name').value||'命主'}</h3>`+
     `<div class="sub">${c.juName}　${c.yinYangGender}</div>`+
-    `<div class="row"><span>盤別</span><span style="color:var(--gold);font-weight:600">${A.panType}</span></div>`+
+    `<div class="row"><span>盤別</span><span style="color:var(--gold);font-weight:600">${A.panLabel}</span></div>`+
     (A.rows||`<div class="row"><span>生年四化</span><span>${huaTxt}</span></div>`)+
     `<div class="fnbtns"><button>功能</button><button>讚歎</button><button>主畫面</button><button>批註</button></div>`;
   board.appendChild(center);
@@ -2445,17 +2479,17 @@ $('refYear').oninput=()=>{ const v=+$('refYear').value; if(v>=1900&&v<=2100){ CU
   const sel=$('panType'), box=$('panRadios');
   [...sel.options].forEach(o=>{
     const lb=document.createElement('label');
-    lb.innerHTML=`<input type="radio" name="panRadio" value="${o.value}">${o.textContent}`;
+    lb.innerHTML=`<input type="checkbox" value="${o.value}">${o.textContent}`;
     lb.querySelector('input').addEventListener('change',e=>{
-      if(!e.target.checked) return;
-      sel.value=o.value; sel.dispatchEvent(new Event('change',{bubbles:true}));
+      if(e.target.checked) PAN_SEL.add(o.value); else PAN_SEL.delete(o.value);   // 再點一次＝取消
+      sel.value=deepestPan(PAN_SEL); sel.dispatchEvent(new Event('change',{bubbles:true}));
     });
     box.appendChild(lb);
   });
 })();
 function syncPanRadios(){
   const v=$('panType').value;
-  document.querySelectorAll('#panRadios input').forEach(r=>{ r.checked=(r.value===v); r.parentElement.classList.toggle('on',r.checked); });
+  document.querySelectorAll('#panRadios input').forEach(r=>{ r.checked=PAN_SEL.has(r.value); r.parentElement.classList.toggle('on',r.checked); });
 }
 ['panType','daPick','xiaoYear','flYear','flMonth','flDay','flHour'].forEach(id=>{
   const el=$(id); el.addEventListener(el.tagName==='SELECT'?'change':'input', render);
