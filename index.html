@@ -254,6 +254,9 @@ button{font-family:var(--font-serif);font-size:0.9rem;letter-spacing:0.06em;padd
 }
 .board.v .cell>.dx{display:none;}
 .hus{display:contents;}
+/* 流曜（流祿／流羊…紫色）：固定在宮格下半部靠右，第一顆在最右 */
+.board .star-row.flow,.board.v .star-row.flow{position:absolute;top:50%;right:6px;max-width:62%;
+  display:flex;flex-direction:row-reverse;flex-wrap:wrap;align-items:flex-start;gap:2px 3px;pointer-events:none;}
 .board.v .hus{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;max-width:2.7em;margin-top:2px;}
 .board.v .hus .hua{margin:0;}
 /* 宮名列改為流式置底，避免層數多時蓋到星曜 */
@@ -1404,7 +1407,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 
 </script>
 <script>
-const TOOL_VERSION = '1.8.1';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
+const TOOL_VERSION = '1.8.2';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
 const E = window.ziweiEngine;
 const $ = id => document.getElementById(id);
 (function(){ const s=document.getElementById('subtitle'); if(s) s.textContent += ' · v'+TOOL_VERSION; })();
