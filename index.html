@@ -21,7 +21,7 @@
 *{box-sizing:border-box;margin:0;padding:0;}
 body{
   background:var(--bg);color:var(--text);font-family:var(--font-sans);
-  line-height:1.6;padding:20px 14px 80px;max-width:1080px;margin:0 auto;
+  line-height:1.6;padding:20px 18px 80px;max-width:1440px;margin:0 auto;
   background-image:radial-gradient(circle at 20% 8%,rgba(184,169,141,0.05),transparent 42%);
 }
 h1{font-family:var(--font-serif);font-size:1.7rem;font-weight:600;text-align:center;
@@ -167,6 +167,63 @@ button{font-family:var(--font-serif);font-size:0.9rem;letter-spacing:0.06em;padd
 .chk{display:flex;align-items:center;gap:6px;height:36px;font-size:0.9rem;color:var(--text);}
 .chk input{width:16px;height:16px;accent-color:var(--gold);}
 
+
+/* ===== 版面：左命主資訊／右方盤（仿太乙國運盤）v1.7.0 ===== */
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start;}
+.side{position:sticky;top:14px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 28px);overflow-y:auto;}
+.main{min-width:0;}
+.side .input-card{margin-bottom:0;}
+.side .input-grid{grid-template-columns:repeat(2,1fr);}
+.side .btn-row button{padding:7px 12px;}
+.side .field{min-width:0;}
+.side .field input:not([type=checkbox]),.side .field select,.side .field .cs,.side .field .cs-btn{width:100%;min-width:0;}
+.side .btn-row .btn-primary{flex-basis:100%;}
+.info-card{background:var(--bg-card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;
+  box-shadow:0 2px 12px rgba(42,37,34,0.04);}
+.info-card h3{font-family:var(--font-serif);color:var(--strong);font-size:1.2rem;letter-spacing:0.12em;
+  border-bottom:1px solid var(--accent);padding-bottom:6px;margin-bottom:6px;}
+.info-card h4{font-family:var(--font-serif);color:var(--gold);font-size:0.82rem;letter-spacing:0.1em;margin:10px 0 2px;}
+.info-card .row{display:flex;justify-content:space-between;gap:10px;font-size:0.8rem;border-bottom:1px dashed var(--rule);padding:3px 0;}
+.info-card .row span:first-child{color:var(--muted);white-space:nowrap;}
+.info-card .row span:last-child{color:var(--strong);font-family:var(--font-serif);text-align:right;}
+.main .topbar{justify-content:flex-start;}
+.board{aspect-ratio:1/1;grid-template-rows:repeat(4,1fr);}
+.center .sub{font-size:0.72rem;color:var(--muted);text-align:center;letter-spacing:0.08em;margin-top:-2px;}
+
+/* ===== 星曜直排 ===== */
+.board.v .stars{gap:4px;}
+.board.v .star-row{flex-wrap:wrap;gap:3px 2px;align-items:flex-start;}
+.board.v .star{flex-direction:column;align-items:center;white-space:normal;line-height:1.05;}
+.board.v .star .vn{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:0.04em;}
+.board.v .bri{margin:1px 0 0;line-height:1.1;}
+.board.v .hua{writing-mode:vertical-rl;text-orientation:upright;margin:2px 0 0;padding:2px 0;line-height:1.05;
+  flex-direction:column;align-self:center;}
+.board.v .hua .lyr{margin:0 0 1px;}
+.board.v .star-row{gap:4px 3px;}
+.board.v .star-row.majors .star{font-size:1.32rem;}
+.board.v .star-row.lucky .star{font-size:1.0rem;}
+.board.v .star-row.minor .star,.board.v .star-row.flow .star{font-size:0.8rem;}
+.board.v .star-row.majors .bri{font-size:0.78rem;}
+.board.v .hua{font-size:0.8rem;padding:3px 1px;}
+.board.v .hua .lyr{font-size:0.6rem;}
+@media(max-width:1200px){
+  .board.v .star-row.majors .star{font-size:1.12rem;}
+  .board.v .star-row.lucky .star{font-size:0.88rem;}
+  .board.v .star-row.minor .star,.board.v .star-row.flow .star{font-size:0.72rem;}
+}
+.board.v .cell>.dx{display:none;}
+.cell .fr{display:inline-flex;gap:5px;align-items:baseline;white-space:nowrap;flex-shrink:0;margin-left:4px;}
+.cell .footer .proles{min-width:0;}
+.cell .fr .dx2{color:var(--accent);font-size:0.6rem;}
+.board:not(.v) .cell .fr .dx2{display:none;}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr;}
+  .side{position:static;max-height:none;overflow:visible;}
+  .side .input-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}
+  .board{aspect-ratio:auto;grid-template-rows:repeat(4,minmax(146px,auto));}
+}
+
 /* ===== 本月能量視圖 ===== */
 .energy{background:var(--bg-card);border:1px solid var(--rule);border-radius:10px;padding:16px;box-shadow:0 4px 20px rgba(42,37,34,0.06);}
 .energy-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
@@ -271,6 +328,14 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
   .center .row span:last-child{text-align:left;font-size:0.74rem;}
   .center .fnbtns{padding-top:5px;gap:5px;}
   .center .fnbtns button{font-size:0.64rem;padding:4px 8px;}
+  .side .input-grid{grid-template-columns:repeat(2,1fr);}
+  .board{grid-template-rows:repeat(4,minmax(156px,auto));}
+  .board.v .star-row.majors{padding-right:0;}
+  .board.v .star-row.majors .star{font-size:0.9rem;}
+  .board.v .star-row.lucky .star{font-size:0.74rem;}
+  .board.v .star-row.minor .star,.board.v .star-row.flow .star{font-size:0.62rem;}
+  .board.v .star-row{gap:2px 1px;}
+  .cell .fr{flex-direction:column;align-items:flex-end;gap:0;line-height:1.15;}
 }
 </style>
 </head>
@@ -278,50 +343,8 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 <h1>紫微斗數盤</h1>
 <div class="subtitle" id="subtitle">小六太乙 · 紫微排盤工具</div>
 
-<div class="topbar">
-  <span class="now">基準年 <input id="refYear" type="number" min="1900" max="2100" style="width:66px"> <b id="refGZ"></b></span>
-  <span class="pan" id="topPan">本命盤</span>
-  <span class="vr"></span>
-  <label class="ctrl">盤別
-    <select id="panType">
-      <option value="本命盤">本命盤</option>
-      <option value="大限盤">大限盤</option>
-      <option value="小限盤">小限盤</option>
-      <option value="流年盤">流年盤</option>
-      <option value="流月盤">流月盤</option>
-      <option value="流日盤">流日盤</option>
-      <option value="流時盤">流時盤</option>
-    </select>
-  </label>
-  <label class="ctrl" id="daWrap" style="display:none">大限
-    <select id="daPick"></select>
-  </label>
-  <label class="ctrl" id="xiaoWrap" style="display:none">小限·西元年
-    <input id="xiaoYear" type="number" min="1900" max="2100">
-    <span class="muted-inline" id="xiaoAge"></span>
-  </label>
-  <span class="ctrl" id="flWrap" style="display:none">
-    <span id="flYearW">流年<input id="flYear" type="number" min="1900" max="2100"></span>
-    <span id="flMonthW">國曆月<input id="flMonth" type="number" min="1" max="12"></span>
-    <span id="flDayW">日<input id="flDay" type="number" min="1" max="31"></span>
-    <span id="flHourW">時<select id="flHour">
-      <option value="0">子時</option><option value="1">丑時</option><option value="2">寅時</option>
-      <option value="3">卯時</option><option value="4">辰時</option><option value="5">巳時</option>
-      <option value="6">午時</option><option value="7">未時</option><option value="8">申時</option>
-      <option value="9">酉時</option><option value="10">戌時</option><option value="11" selected>亥時</option>
-    </select></span>
-    <span class="muted-inline" id="flInfo"></span>
-  </span>
-  <span class="vr"></span>
-  <button class="btn-ghost" id="prevHour">‹ 上一個時辰</button>
-  <button class="btn-ghost" id="nextHour">下一個時辰 ›</button>
-  <div class="topbar-break"></div>
-  <button class="btn-ghost" id="energyBtn">📈 本月能量</button>
-  <button class="btn-ghost" id="daenBtn">🗺️ 大限能量</button>
-  <button class="btn-ghost" id="lifeBtn">📉 一生流年能量</button>
-  <button class="btn-ghost" id="nodeBtn">🗓️ 人生三表</button>
-</div>
-
+<div class="layout">
+<aside class="side">
 <div class="input-card">
   <div class="input-grid">
     <div class="field"><label>姓名</label><input id="name" value="Nakai"></div>
@@ -363,6 +386,56 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
     <input type="file" id="fileInput" accept="application/json,.json" style="display:none">
     <span style="font-size:0.74rem;color:var(--muted)">存檔輸出 xiaoliu.ziwei-chart/v2，可供解盤工具讀取（讀檔相容 v1）。</span>
   </div>
+</div>
+
+<div id="info" class="info-card hidden"></div>
+</aside>
+
+<main class="main">
+<div class="topbar">
+  <span class="now">基準年 <input id="refYear" type="number" min="1900" max="2100" style="width:66px"> <b id="refGZ"></b></span>
+  <span class="pan" id="topPan">本命盤</span>
+  <span class="vr"></span>
+  <label class="ctrl">盤別
+    <select id="panType">
+      <option value="本命盤">本命盤</option>
+      <option value="大限盤">大限盤</option>
+      <option value="小限盤">小限盤</option>
+      <option value="流年盤">流年盤</option>
+      <option value="流月盤">流月盤</option>
+      <option value="流日盤">流日盤</option>
+      <option value="流時盤">流時盤</option>
+    </select>
+  </label>
+  <label class="ctrl" id="daWrap" style="display:none">大限
+    <select id="daPick"></select>
+  </label>
+  <label class="ctrl" id="xiaoWrap" style="display:none">小限·西元年
+    <input id="xiaoYear" type="number" min="1900" max="2100">
+    <span class="muted-inline" id="xiaoAge"></span>
+  </label>
+  <span class="ctrl" id="flWrap" style="display:none">
+    <span id="flYearW">流年<input id="flYear" type="number" min="1900" max="2100"></span>
+    <span id="flMonthW">國曆月<input id="flMonth" type="number" min="1" max="12"></span>
+    <span id="flDayW">日<input id="flDay" type="number" min="1" max="31"></span>
+    <span id="flHourW">時<select id="flHour">
+      <option value="0">子時</option><option value="1">丑時</option><option value="2">寅時</option>
+      <option value="3">卯時</option><option value="4">辰時</option><option value="5">巳時</option>
+      <option value="6">午時</option><option value="7">未時</option><option value="8">申時</option>
+      <option value="9">酉時</option><option value="10">戌時</option><option value="11" selected>亥時</option>
+    </select></span>
+    <span class="muted-inline" id="flInfo"></span>
+  </span>
+  <span class="vr"></span>
+  <button class="btn-ghost" id="prevHour">‹ 上一個時辰</button>
+  <button class="btn-ghost" id="nextHour">下一個時辰 ›</button>
+  <span class="vr"></span>
+  <button class="btn-ghost" id="starDirBtn" title="切換星曜直排／橫排">直排</button>
+  <div class="topbar-break"></div>
+  <button class="btn-ghost" id="energyBtn">📈 本月能量</button>
+  <button class="btn-ghost" id="daenBtn">🗺️ 大限能量</button>
+  <button class="btn-ghost" id="lifeBtn">📉 一生流年能量</button>
+  <button class="btn-ghost" id="nodeBtn">🗓️ 人生三表</button>
 </div>
 
 <div id="board" class="board hidden"></div>
@@ -426,6 +499,8 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 </div>
 
 <div class="notes hidden" id="notes"></div>
+</main>
+</div>
 
 <script>
 (function (global, factory) {
@@ -1278,10 +1353,21 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 
 </script>
 <script>
-const TOOL_VERSION = '1.6.5';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
+const TOOL_VERSION = '1.7.0';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
 const E = window.ziweiEngine;
 const $ = id => document.getElementById(id);
 (function(){ const s=document.getElementById('subtitle'); if(s) s.textContent += ' · v'+TOOL_VERSION; })();
+// 星曜排列方向：v=直排（預設）／h=橫排；記在本機瀏覽器
+let STAR_DIR='v';
+try{ const sd=localStorage.getItem('zw_starDir'); if(sd==='h'||sd==='v') STAR_DIR=sd; }catch(e){}
+function syncStarDirBtn(){ const b=document.getElementById('starDirBtn'); if(b) b.textContent=STAR_DIR==='v'?'⇅ 直排':'⇆ 橫排'; }
+document.addEventListener('DOMContentLoaded',syncStarDirBtn); syncStarDirBtn();
+document.getElementById('starDirBtn').onclick=()=>{
+  STAR_DIR=STAR_DIR==='v'?'h':'v';
+  try{ localStorage.setItem('zw_starDir',STAR_DIR); }catch(e){}
+  syncStarDirBtn();
+  const b=document.getElementById('board'); if(b) b.classList.toggle('v',STAR_DIR==='v');
+};
 // 引擎未載入時給明確提示（避免靜默失敗 + 避免 compute 反覆跳錯誤視窗）
 const ENGINE_OK = !!(E && typeof E.computeChart==='function');
 if(!ENGINE_OK){
@@ -1425,13 +1511,14 @@ function render(){
   if(A.liuStars) A.liuStars.forEach(s=>{(flowByZhi[s.zhi]=flowByZhi[s.zhi]||[]).push(s.name);});
   const starHTML=s=>{
     const cls=TYPE_CLS[s.type]||'misc';
-    let h=`<span class="star ${cls}">${s.name}`;
+    let h=`<span class="star ${cls}"><span class="vn">${s.name}</span>`;
     if(s.brightness) h+=`<span class="bri">${s.brightness}</span>`;
     h+=huaBadges(s.name)+'</span>';
     return h;
   };
 
   const board=$('board'); board.innerHTML=''; board.classList.remove('hidden');
+  board.classList.toggle('v', STAR_DIR==='v');
 
   for(let z=0;z<12;z++){
     const p=c.palaces[z];
@@ -1453,7 +1540,7 @@ function render(){
     const roleChips=A.layers.filter(L=>L.zhi>=0)
       .map(L=>`<span class="prole ${ROLE_CLS[L.prefix]}">${L.prefix}${PABBR[(L.zhi-z+12)%12]}</span>`).join('');
     const flow=flowByZhi[z]||[];
-    const flowRow=flow.length?`<div class="star-row flow">${flow.map(n=>`<span class="star flow">${n}</span>`).join('')}</div>`:'';
+    const flowRow=flow.length?`<div class="star-row flow">${flow.map(n=>`<span class="star flow"><span class="vn">${n}</span></span>`).join('')}</div>`:'';
     cell.innerHTML=
       `<div class="dx">${dx}</div>`+
       `<div class="stars">`+
@@ -1462,7 +1549,7 @@ function render(){
         `<div class="star-row minor">${rowHTML(minor)}</div>`+
         flowRow+
       `</div>`+
-      `<div class="footer"><span class="proles"><span class="pname">${p.palaceName}${tag}</span>${roleChips}</span><span class="gz">${p.ganZhi}</span></div>`;
+      `<div class="footer"><span class="proles"><span class="pname">${p.palaceName}${tag}</span>${roleChips}</span><span class="fr"><span class="dx2">${dx}</span><span class="gz">${p.ganZhi}</span></span></div>`;
     board.appendChild(cell);
   }
 
@@ -1471,8 +1558,7 @@ function render(){
   center.className='center';
   const inp=c.input;
   const huaTxt=Object.keys(c.huaMap).map(k=>`${k}${c.huaMap[k]}`).join('　');
-  center.innerHTML=
-    `<h3 class="nm">${$('name').value||'命主'}</h3>`+
+  const infoRows=
     `<div class="row"><span>盤別</span><span style="color:var(--gold);font-weight:600">${A.panType}</span></div>`+
     `<div class="row"><span>性別 / 陰陽</span><span>${c.yinYangGender}</span></div>`+
     `<div class="row"><span>五行局</span><span>${c.juName}</span></div>`+
@@ -1480,8 +1566,17 @@ function render(){
     `<div class="row"><span>農曆出生</span><span>${c.lunarText}</span></div>`+
     `<div class="row"><span>命主 / 身主</span><span>${c.mingZhu}　${c.shenZhu}</span></div>`+
     `<div class="row"><span>命宮 / 身宮</span><span>${E.ZHI[c.mingGong]}(${c.mingGanZhi})　身在${E.ZHI[c.shenGong]}</span></div>`+
-    `<div class="row"><span>生年四化</span><span>${huaTxt}</span></div>`+
-    A.rows+
+    `<div class="row"><span>生年四化</span><span>${huaTxt}</span></div>`;
+  // 左欄：命主資訊（完整）
+  const info=$('info'); info.classList.remove('hidden');
+  info.innerHTML=`<h3>${$('name').value||'命主'}</h3>`+infoRows+
+    (A.rows?`<h4>${A.panType} · 運限</h4>`+A.rows:'');
+  // 中宮：精簡版（姓名＋盤別＋當下這層四化）
+  center.innerHTML=
+    `<h3 class="nm">${$('name').value||'命主'}</h3>`+
+    `<div class="sub">${c.juName}　${c.yinYangGender}</div>`+
+    `<div class="row"><span>盤別</span><span style="color:var(--gold);font-weight:600">${A.panType}</span></div>`+
+    (A.rows||`<div class="row"><span>生年四化</span><span>${huaTxt}</span></div>`)+
     `<div class="fnbtns"><button>功能</button><button>讚歎</button><button>主畫面</button><button>批註</button></div>`;
   board.appendChild(center);
 
