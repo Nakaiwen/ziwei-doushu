@@ -44,6 +44,15 @@ h1{font-family:var(--font-serif);font-size:1.7rem;font-weight:600;text-align:cen
 .muted-inline{color:var(--gold);font-size:0.78rem;}
 .topbar .vr{width:1px;align-self:stretch;background:var(--rule);margin:0 2px;}
 .topbar-break{flex-basis:100%;height:0;margin:0;}
+/* 盤別：圓點選取 */
+.pan-group{gap:8px!important;align-items:flex-start!important;}
+.pan-lbl{flex-shrink:0;white-space:nowrap;line-height:1.6;}
+.pan-radios{min-width:0;}
+.pan-radios{display:inline-flex;flex-wrap:wrap;gap:2px 12px;align-items:center;}
+.pan-radios label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-family:var(--font-serif);
+  font-size:0.86rem;color:var(--text);letter-spacing:0.04em;white-space:nowrap;}
+.pan-radios input{width:15px;height:15px;margin:0;accent-color:var(--gold);cursor:pointer;}
+.pan-radios label.on{color:var(--gold);font-weight:600;}
 
 /* 輸入卡 */
 .input-card{background:var(--bg-card);border:1px solid var(--rule);border-radius:10px;
@@ -426,10 +435,11 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 <main class="main">
 <div class="topbar">
   <span class="now">基準年 <input id="refYear" type="number" min="1900" max="2100" style="width:66px"> <b id="refGZ"></b></span>
-  <span class="pan" id="topPan">本命盤</span>
+  <span class="pan native-hidden" id="topPan">本命盤</span>
   <span class="vr"></span>
-  <label class="ctrl">盤別
-    <select id="panType">
+  <span class="ctrl pan-group"><span class="pan-lbl">盤別</span><span class="pan-radios" id="panRadios"></span></span>
+  <label class="ctrl native-hidden">盤別
+    <select id="panType" data-cs="1">
       <option value="本命盤">本命盤</option>
       <option value="大限盤">大限盤</option>
       <option value="小限盤">小限盤</option>
@@ -1385,7 +1395,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 
 </script>
 <script>
-const TOOL_VERSION = '1.7.1';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
+const TOOL_VERSION = '1.7.2';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
 const E = window.ziweiEngine;
 const $ = id => document.getElementById(id);
 (function(){ const s=document.getElementById('subtitle'); if(s) s.textContent += ' · v'+TOOL_VERSION; })();
@@ -1543,6 +1553,7 @@ function render(){
   $('refYear').value=CUR_YEAR; $('refGZ').textContent=E.liuNian(CUR_YEAR).ganZhi+'年';
   const pt=A.panType;
   $('topPan').textContent=pt;
+  if(typeof syncPanRadios==='function') syncPanRadios();
   $('daWrap').style.display  = pt==='大限盤'?'':'none';
   $('xiaoWrap').style.display= pt==='小限盤'?'':'none';
   const isFl=pt[0]==='流';
@@ -2429,6 +2440,23 @@ $('prevHour').onclick=()=>{ $('h').value=(+$('h').value+11)%12; compute(); };
 $('nextHour').onclick=()=>{ $('h').value=(+$('h').value+1)%12; compute(); };
 // 基準年切換：更新虛歲/預設運限/本命匯出流年，並讓流年·小限·流日的年份跟著走
 $('refYear').oninput=()=>{ const v=+$('refYear').value; if(v>=1900&&v<=2100){ CUR_YEAR=v; $('flYear').value=v; $('xiaoYear').value=v; compute(); if(!$('nodeView').classList.contains('hidden')) renderNodes(); } };
+// 盤別圓點：由隱藏的 #panType 選項生成，點選即寫回 #panType 並觸發原有 change 流程
+(function(){
+  const sel=$('panType'), box=$('panRadios');
+  [...sel.options].forEach(o=>{
+    const lb=document.createElement('label');
+    lb.innerHTML=`<input type="radio" name="panRadio" value="${o.value}">${o.textContent}`;
+    lb.querySelector('input').addEventListener('change',e=>{
+      if(!e.target.checked) return;
+      sel.value=o.value; sel.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    box.appendChild(lb);
+  });
+})();
+function syncPanRadios(){
+  const v=$('panType').value;
+  document.querySelectorAll('#panRadios input').forEach(r=>{ r.checked=(r.value===v); r.parentElement.classList.toggle('on',r.checked); });
+}
 ['panType','daPick','xiaoYear','flYear','flMonth','flDay','flHour'].forEach(id=>{
   const el=$(id); el.addEventListener(el.tagName==='SELECT'?'change':'input', render);
 });
