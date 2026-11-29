@@ -1424,7 +1424,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 
 </script>
 <script>
-const TOOL_VERSION = '1.9.0';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
+const TOOL_VERSION = '1.9.1';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
 const E = window.ziweiEngine;
 const $ = id => document.getElementById(id);
 (function(){ const s=document.getElementById('subtitle'); if(s) s.textContent += ' · v'+TOOL_VERSION; })();
@@ -1466,7 +1466,8 @@ if(!ENGINE_OK){
 // 地支 → 盤面 grid 位置 (row,col) 1-indexed
 const GRID = {0:[4,3],1:[4,2],2:[4,1],3:[3,1],4:[2,1],5:[1,1],6:[1,2],7:[1,3],8:[1,4],9:[2,4],10:[3,4],11:[4,4]};
 const TYPE_CLS = {主:'major',輔:'aux',煞:'sha',雜:'misc'};
-// 十四主星資料（占驗派；Nakai 2026-11-29 手打提供）：五行、代號、所屬垣系。說明文字整理中，之後補 desc 欄
+// 十四主星資料（占驗派；Nakai 2026-11-29 手打提供）：五行、所屬垣系、代號。說明文字整理中，之後補 desc 欄
+// ※ code（代號）僅供內部解讀用（Nakai 之後提供掃描檔，依代號解讀），不在介面顯示
 const STAR_INFO = {
   紫微:{wx:'土', code:'皇帝星',   yuan:'紫微垣', head:true},
   天機:{wx:'木', code:'軍師星',   yuan:'太微垣'},
@@ -1490,14 +1491,13 @@ function showStarInfo(name){
   const i=STAR_INFO[name], box=document.getElementById('starInfo'); if(!i||!box) return;
   const all=YUAN_ORDER.map(y=>{
     const list=Object.keys(STAR_INFO).filter(n=>STAR_INFO[n].yuan===y);
-    return `<tr class="yh"><td colspan="3">${y}（${list.length}）</td></tr>`+list.map(n=>{const k=STAR_INFO[n];
-      return `<tr class="${n===name?'on':''}" data-star="${n}"><td>${n}${k.head?'<small>首</small>':''}</td><td>${starWx(k)}</td><td>${k.code}</td></tr>`;}).join('');
+    return `<tr class="yh"><td colspan="2">${y}（${list.length}）</td></tr>`+list.map(n=>{const k=STAR_INFO[n];
+      return `<tr class="${n===name?'on':''}" data-star="${n}"><td>${n}${k.head?'<small>首</small>':''}</td><td>${starWx(k)}</td></tr>`;}).join('');
   }).join('');
-  box.innerHTML=`<button class="x" title="關閉">×</button><h3>${name}<span class="code">${i.code}</span></h3>`+
+  box.innerHTML=`<button class="x" title="關閉">×</button><h3>${name}</h3>`+
     `<div class="row"><span>五行</span><span>${starWx(i)}</span></div>`+
-    `<div class="row"><span>代號</span><span>${i.code}</span></div>`+
     `<div class="row"><span>星系</span><span>${starYuan(i)}</span></div>`+
-    `<details><summary>十四主星總表</summary><table class="star-tbl"><tr><th>星</th><th>五行</th><th>代號</th></tr>${all}</table></details>`;
+    `<details><summary>十四主星總表</summary><table class="star-tbl"><tr><th>星</th><th>五行</th></tr>${all}</table></details>`;
   box.classList.remove('hidden');
   const side=box.closest('.side');
   if(side && side.scrollHeight>side.clientHeight) side.scrollTo({top:box.offsetTop-side.offsetTop-8,behavior:'smooth'});
