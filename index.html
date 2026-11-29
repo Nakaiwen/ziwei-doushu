@@ -1404,7 +1404,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 
 </script>
 <script>
-const TOOL_VERSION = '1.8.0';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
+const TOOL_VERSION = '1.8.1';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
 const E = window.ziweiEngine;
 const $ = id => document.getElementById(id);
 (function(){ const s=document.getElementById('subtitle'); if(s) s.textContent += ' · v'+TOOL_VERSION; })();
@@ -1610,6 +1610,9 @@ function render(){
     return h;
   };
 
+  // 底色焦點宮
+  const fl=A.layers.filter(L=>L.zhi>=0);
+  const FOCUS = fl.length ? {zhi:fl[fl.length-1].zhi, label:LAYER_LABEL[fl[fl.length-1].prefix]} : {zhi:c.mingGong, label:'本命'};
   const board=$('board'); board.innerHTML=''; board.classList.remove('hidden');
   board.classList.toggle('v', STAR_DIR==='v');
   board.classList.toggle('dense', ['流月盤','流日盤','流時盤'].includes(pt));
@@ -1618,8 +1621,10 @@ function render(){
   for(let z=0;z<12;z++){
     const p=c.palaces[z];
     const cell=document.createElement('div');
-    const isSanFang=['遷移','財帛','官祿'].includes(p.palaceName); // 命宮三方
-    cell.className='cell'+(isSanFang?' sanfang':'')+(p.isMing?' ming':'')+(p.isShen?' shen':'');
+    // 底色焦點＝勾選中最深一層的命宮（無運限層時為本命命宮）；三方＝±4、四正對宮＝+6
+    const rel=((z-FOCUS.zhi)%12+12)%12;
+    const isFocus=rel===0, isSanFang=(rel===4||rel===8||rel===6);
+    cell.className='cell'+(isSanFang?' sanfang':'')+(isFocus?' ming':'')+(p.isShen?' shen':'');
     const [r,col]=GRID[z];
     cell.style.gridRow=r; cell.style.gridColumn=col;
     const rowHTML=arr=>arr.map(starHTML).join('');
@@ -1661,7 +1666,8 @@ function render(){
     `<div class="row"><span>農曆出生</span><span>${c.lunarText}</span></div>`+
     `<div class="row"><span>命主 / 身主</span><span>${c.mingZhu}　${c.shenZhu}</span></div>`+
     `<div class="row"><span>命宮 / 身宮</span><span>${E.ZHI[c.mingGong]}(${c.mingGanZhi})　身在${E.ZHI[c.shenGong]}</span></div>`+
-    `<div class="row"><span>生年四化</span><span>${huaTxt}</span></div>`;
+    `<div class="row"><span>生年四化</span><span>${huaTxt}</span></div>`+
+    `<div class="row"><span>底色標示</span><span>${FOCUS.label}命宮（${E.ZHI[FOCUS.zhi]}·${pName(FOCUS.zhi)}）＋三方四正</span></div>`;
   // 左欄：命主資訊（完整）
   const info=$('info'); info.classList.remove('hidden');
   info.innerHTML=`<h3>${$('name').value||'命主'}</h3>`+infoRows+
