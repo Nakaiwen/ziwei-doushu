@@ -254,6 +254,22 @@ button{font-family:var(--font-serif);font-size:0.9rem;letter-spacing:0.06em;padd
 }
 .board.v .cell>.dx{display:none;}
 .hus{display:contents;}
+/* 主星可點：左欄顯示星曜資料 */
+#board .star.major{cursor:pointer;}
+#board .star.major:hover .vn{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:2px;}
+.star-card{position:relative;}
+.star-card .x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:1.1rem;color:var(--muted);cursor:pointer;}
+.star-card h3 .code{font-size:0.8rem;color:var(--gold);margin-left:10px;letter-spacing:0.08em;}
+.star-card details{margin-top:10px;font-size:0.78rem;}
+.star-card summary{cursor:pointer;color:var(--gold);font-family:var(--font-serif);letter-spacing:0.08em;}
+.star-tbl{width:100%;border-collapse:collapse;margin-top:6px;font-family:var(--font-serif);}
+.star-tbl th{font-weight:normal;color:var(--muted);text-align:left;border-bottom:1px solid var(--rule);padding:3px 4px;}
+.star-tbl td{padding:3px 4px;border-bottom:1px dashed var(--rule);color:var(--strong);}
+.star-tbl tr[data-star]{cursor:pointer;}
+.star-tbl tr[data-star]:hover td{background:rgba(168,137,78,0.08);}
+.star-tbl tr.on td{color:var(--gold);font-weight:600;}
+.star-tbl tr.yh td{color:var(--accent);padding-top:8px;border-bottom:1px solid var(--rule);letter-spacing:0.1em;}
+.star-tbl small{font-size:0.62rem;color:var(--gold);margin-left:3px;}
 /* 流曜（流祿／流羊…紫色）：固定在宮格下半部靠右，第一顆在最右 */
 .board .star-row.flow,.board.v .star-row.flow{position:absolute;top:50%;right:6px;max-width:62%;
   display:flex;flex-direction:row-reverse;flex-wrap:wrap;align-items:flex-start;gap:2px 3px;pointer-events:none;}
@@ -441,6 +457,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 </div>
 
 <div id="info" class="info-card hidden"></div>
+<div id="starInfo" class="info-card star-card hidden"></div>
 </aside>
 
 <main class="main">
@@ -1407,7 +1424,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 
 </script>
 <script>
-const TOOL_VERSION = '1.8.2';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
+const TOOL_VERSION = '1.9.0';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
 const E = window.ziweiEngine;
 const $ = id => document.getElementById(id);
 (function(){ const s=document.getElementById('subtitle'); if(s) s.textContent += ' · v'+TOOL_VERSION; })();
@@ -1449,6 +1466,48 @@ if(!ENGINE_OK){
 // 地支 → 盤面 grid 位置 (row,col) 1-indexed
 const GRID = {0:[4,3],1:[4,2],2:[4,1],3:[3,1],4:[2,1],5:[1,1],6:[1,2],7:[1,3],8:[1,4],9:[2,4],10:[3,4],11:[4,4]};
 const TYPE_CLS = {主:'major',輔:'aux',煞:'sha',雜:'misc'};
+// 十四主星資料（占驗派；Nakai 2026-11-29 手打提供）：五行、代號、所屬垣系。說明文字整理中，之後補 desc 欄
+const STAR_INFO = {
+  紫微:{wx:'土', code:'皇帝星',   yuan:'紫微垣', head:true},
+  天機:{wx:'木', code:'軍師星',   yuan:'太微垣'},
+  太陽:{wx:'火', code:'王爺星',   yuan:'天市垣', head:true},
+  武曲:{wx:'金', code:'司庫星',   yuan:'紫微垣'},
+  天同:{wx:'水', code:'貴妃星',   yuan:'太微垣'},
+  廉貞:{wx:'火', code:'使節星',   yuan:'紫微垣'},
+  天府:{wx:'土', code:'宰相星',   yuan:'太微垣', head:true},
+  太陰:{wx:'水', code:'皇后星',   yuan:'天市垣'},
+  貪狼:{wx:'木', wxNote:'根為水', code:'近侍星', yuan:'紫微垣'},
+  巨門:{wx:'水', code:'密探星',   yuan:'紫微垣'},
+  天相:{wx:'水', code:'總管星',   yuan:'太微垣'},
+  天梁:{wx:'土', code:'監察史星', yuan:'太微垣'},
+  七殺:{wx:'金', code:'將軍星',   yuan:'太微垣'},
+  破軍:{wx:'水', code:'前鋒星',   yuan:'紫微垣'}
+};
+const YUAN_ORDER=['紫微垣','太微垣','天市垣'];
+const starWx=i=>i.wx+(i.wxNote?`（${i.wxNote}）`:'');
+const starYuan=i=>i.yuan+(i.head?`之首`:'');
+function showStarInfo(name){
+  const i=STAR_INFO[name], box=document.getElementById('starInfo'); if(!i||!box) return;
+  const all=YUAN_ORDER.map(y=>{
+    const list=Object.keys(STAR_INFO).filter(n=>STAR_INFO[n].yuan===y);
+    return `<tr class="yh"><td colspan="3">${y}（${list.length}）</td></tr>`+list.map(n=>{const k=STAR_INFO[n];
+      return `<tr class="${n===name?'on':''}" data-star="${n}"><td>${n}${k.head?'<small>首</small>':''}</td><td>${starWx(k)}</td><td>${k.code}</td></tr>`;}).join('');
+  }).join('');
+  box.innerHTML=`<button class="x" title="關閉">×</button><h3>${name}<span class="code">${i.code}</span></h3>`+
+    `<div class="row"><span>五行</span><span>${starWx(i)}</span></div>`+
+    `<div class="row"><span>代號</span><span>${i.code}</span></div>`+
+    `<div class="row"><span>星系</span><span>${starYuan(i)}</span></div>`+
+    `<details><summary>十四主星總表</summary><table class="star-tbl"><tr><th>星</th><th>五行</th><th>代號</th></tr>${all}</table></details>`;
+  box.classList.remove('hidden');
+  const side=box.closest('.side');
+  if(side && side.scrollHeight>side.clientHeight) side.scrollTo({top:box.offsetTop-side.offsetTop-8,behavior:'smooth'});
+  box.querySelector('.x').onclick=()=>box.classList.add('hidden');
+  box.querySelectorAll('tr[data-star]').forEach(tr=>tr.onclick=()=>{ const open=box.querySelector('details').open; showStarInfo(tr.dataset.star); box.querySelector('details').open=open; });
+}
+document.addEventListener('click',e=>{
+  const st=e.target.closest('#board .star.major'); if(!st) return;
+  const n=(st.querySelector('.vn')||st).textContent.trim(); if(STAR_INFO[n]) showStarInfo(n);
+});
 // 十二宮簡稱（對應 PALACE_NAMES 順序），交友用「奴」與參考盤一致
 const PABBR = ['命','兄','夫','子','財','疾','遷','奴','官','田','福','父'];
 
