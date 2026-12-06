@@ -121,6 +121,13 @@ button{font-family:var(--font-serif);font-size:0.9rem;letter-spacing:0.06em;padd
 .cell .pname .tag.shen{background:var(--wood);color:#fff;}
 .cell .pname .tag.daxian{background:var(--water);color:#fff;}
 .cell .pname .tag.xiaoxian{background:var(--fire);color:#fff;}
+/* 占驗派宮強弱／逢破（v1.11） */
+.cell .pname .tag.qr{font-weight:500;border:1px solid currentColor;padding:0 2px;}
+.cell .pname .tag.q-強{color:#2f7d36;}
+.cell .pname .tag.q-中{color:#9a8a6a;}
+.cell .pname .tag.q-弱{color:#a0522d;}
+.cell .pname .tag.q-空{color:#9aa0a6;}
+.cell .pname .tag.po{background:#b03a2e;color:#fff;}
 /* 運限宮名角色標籤：大限綠 / 小限藍 */
 .proles{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;}
 .prole{font-family:var(--font-serif);font-size:0.66rem;font-weight:600;padding:0 3px;border-radius:3px;letter-spacing:0.02em;}
@@ -558,7 +565,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
   </div>
   <div id="daenChart" class="energy-chart"></div>
   <div id="daenDetail" class="energy-detail"></div>
-  <div class="energy-foot">十二大限好壞地圖（橫向）：X 軸＝十二大限由左到右（3-12→113-122，標年齡區間＋宮名），Y 軸＝能量高低（下「守·低」、上「強·峰」），十二點連成折線。每限取「<b>該大限命宮三方四正</b>」框架，疊「<b>生年＋大限四化</b>」兩層計分（與一生視圖同一套疊加引擎、同參數）。分數定高低、質性定色與等級：<b style="color:#3f7d36">峰/強</b>＝綠（峰最大深綠）、<b style="color:#cf9233">轉折</b>＝琥珀、<b style="color:#b9ad96">守</b>＝灰、<b style="color:#c0392b">谷</b>＝紅最大顆。「今」＝當前大限、「身」＝身宮大限。低谷走轉譯（谷＝功課/沉潛蓄力，非凶）。<br>計分（固定）：每顆星 祿+10、權+10、科+10、忌−15；祿權科齊→×2。流派/亮度採通行版，待核對。</div>
+  <div class="energy-foot">十二大限好壞地圖（橫向）：X 軸＝十二大限由左到右（3-12→113-122，標年齡區間＋宮名），Y 軸＝能量高低（下「守·低」、上「強·峰」），十二點連成折線。每限取「<b>該大限命宮三方四正</b>」框架，疊「<b>生年＋大限四化</b>」兩層計分（與一生視圖同一套疊加引擎、同參數）。分數定高低、質性定色與等級：<b style="color:#3f7d36">峰/強</b>＝綠（峰最大深綠）、<b style="color:#cf9233">轉折</b>＝琥珀、<b style="color:#b9ad96">守</b>＝灰、<b style="color:#c0392b">谷</b>＝紅最大顆。「今」＝當前大限、「身」＝身宮大限。低谷走轉譯（谷＝功課/沉潛蓄力，非凶）。<br>計分（固定）：每顆星 祿+10、權+10、科+10、忌−15；祿權科齊→×2。亮度採占驗派旺弱（v1.11）。</div>
 </div>
 
 <!-- 人生節點三表 -->
@@ -1219,7 +1226,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
   }
 
   // ---- 14主星 廟旺利陷亮度表（子..亥）-----------------------------------------
-  // 採通行版本（紫微斗數全書系統），流派略有出入，畫面標註「亮度僅供核對」。
+  // 通行版本（紫微斗數全書系統）。v1.11 起畫面改顯示占驗派旺弱，本表僅保留為 brightnessStd 供核對。
   // 等級：廟 旺 得 利 平 不 陷（天相卯酉依占驗派標「弱」）
   const BRIGHTNESS = {
     紫微: ['平', '廟', '廟', '旺', '陷', '旺', '廟', '廟', '旺', '平', '陷', '旺'],
@@ -1238,9 +1245,34 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
     破軍: ['廟', '旺', '得', '陷', '旺', '平', '廟', '旺', '得', '陷', '旺', '平']
   };
 
-  function brightnessOf(star, zhiIndex) {
+  // 通行表（保留供核對，輸出為 brightnessStd）
+  function brightnessStdOf(star, zhiIndex) {
     const row = BRIGHTNESS[star];
     return row ? row[zhiIndex] : '';
+  }
+
+  // ---- 占驗派旺弱（v1.11）-------------------------------------------------------
+  // 十二主星：五行旺弱法——地支生星＝旺（廟旺）、同五行＝利、星生地支＝平、地支剋星＝陷；
+  //   星剋地支的級別未定 → 標「？」。七殺（金帶火）、貪狼（木根水）取哪個五行待裁定：暫以本五行（七殺金、貪狼木）計，
+  //   與研究筆記實盤統計的口徑一致。
+  // 太陽、太陰：晝夜旺陷——太陽寅～未旺、申～丑陷；太陰申～丑旺、寅～未陷。
+  const WX = ['木', '火', '土', '金', '水'];
+  const ZHI_WX = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4]; // 子..亥 地支五行（WX 索引）
+  const STAR_WX = { 紫微: [2], 天機: [0], 武曲: [3], 天同: [4], 廉貞: [1], 天府: [2],
+    貪狼: [0], 巨門: [4], 天相: [4], 天梁: [2], 七殺: [3], 破軍: [4] }; // 七殺、貪狼暫取本五行
+  const WANG_UNDECIDED = '？';
+  function wxRelBright(sw, zw) {
+    if (sw === zw) return '利';
+    if ((zw + 1) % 5 === sw) return '旺';   // 地支生星
+    if ((sw + 1) % 5 === zw) return '平';   // 星生地支
+    if ((zw + 2) % 5 === sw) return '陷';   // 地支剋星
+    return WANG_UNDECIDED;                   // 星剋地支（未定）
+  }
+  function brightnessOf(star, zhiIndex) {
+    if (star === '太陽') return (zhiIndex >= 2 && zhiIndex <= 7) ? '旺' : '陷';
+    if (star === '太陰') return (zhiIndex >= 2 && zhiIndex <= 7) ? '陷' : '旺';
+    const els = STAR_WX[star];
+    return els ? wxRelBright(els[0], ZHI_WX[zhiIndex]) : '';
   }
 
   // ---- 主流程 -----------------------------------------------------------------
@@ -1389,7 +1421,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
     put('陰煞', ((2 - 2 * (monthForChart - 1)) % 12 + 12) % 12, '雜');
 
     NOTES.push('【火鈴】採中州派三合局起例，全書派鈴星起法略異，請核對。');
-    NOTES.push('【亮度】14主星廟旺利陷採通行表，僅供參考核對；天相卯酉依占驗派「只有旺弱、無落陷」標「弱」。');
+    NOTES.push('【旺弱】採占驗派：十二主星依五行旺弱法（地支生星＝旺、同＝利、星生支＝平、支剋星＝陷；星剋地支未定者標「？」；七殺暫以金、貪狼暫以木），太陽太陰依晝夜旺陷。通行亮度表保留於 brightnessStd。');
     NOTES.push('【截空・陰煞】截空依年干截路空亡，占驗派每盤只取一宮（陽干取陽支、陰干取陰支，取位待核對）；陰煞依生月（正寅二子三戌四申五午六辰循環）。');
     NOTES.push('【四化】生年／大限／小限四化共用同一張十干四化表，採占驗派（范振木〈祿存擎羊陀羅及四化位置圖〉：甲干文曲科、辛干武曲科、壬干天府科、庚干太陽祿武曲權天同科天相忌；戊干化科取右弼）。');
 
@@ -1448,6 +1480,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
       palaces[s.zhi].stars.push({
         name: name, type: s.type,
         brightness: s.type === '主' ? brightnessOf(name, s.zhi) : '',
+        brightnessStd: s.type === '主' ? brightnessStdOf(name, s.zhi) : '',
         hua: huaMap[name] || ''
       });
     });
@@ -1486,6 +1519,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
     computeChart: computeChart,
     solarToLunar: solarToLunar, lunarToSolar: lunarToSolar, lunarMonthLen: lunarMonthLen, leapMonthOf: leapMonthOf,
     siHuaByGan: siHuaByGan, huaTextOf: huaTextOf, liuNian: liuNian,
+    brightnessOf: brightnessOf, brightnessStdOf: brightnessStdOf, STAR_WX: STAR_WX, ZHI_WX: ZHI_WX, WX: WX,
     GAN: GAN, ZHI: ZHI, ZODIAC: ZODIAC, HOUR_LABEL: HOUR_LABEL, PALACE_NAMES: PALACE_NAMES
   };
 }));
@@ -1499,6 +1533,8 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
  * 只「算結構」，不寫斷語：
  *   - 本命結構標記（空劫四結構、截空、祿存乘旺單守、四煞交叉、昌曲左右同宮、
  *     紫微見不見左右、天府實庫、財蔭夾印、日月、魁鉞、主星固定結構、雜曜…）
+ *   - 占驗派判準（v1.11）：宮強弱（定義 B）、命身強弱四型、借星、同宮雙主星當家星、
+ *     逢破、一生走不到的大限宮、隔角煞
  *   - 行運提示（指定年份：大限／流年命宮落點、拱制年份、七殺流鉞年、四化三層效期…）
  * 判讀依據整理自占驗派研究筆記；斷語內容留在解盤技能，不放在公開工具頁。
  * 輸入為 ziwei-engine.js 的 computeChart() 結果。純函式，瀏覽器與 node 皆可用。
@@ -1546,10 +1582,131 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
     天梁: ['巨門'], 七殺: ['太陰', '破軍'], 破軍: ['巨門', '天相'], 貪狼: ['七殺', '破軍'], 太陰: ['太陽'], 巨門: ['太陽']
   };
 
+  // ── 占驗派判準（v1.11）──────────────────────────────────────────────
+  // 宮的強弱（定義 B）：宮內主星全部旺或利＝強、全部平或陷＝弱、混合或含「？」（星剋地支未定）＝中、無主星＝空
+  function strengthOf(c, z) {
+    const ms = c.palaces[md(z)].stars.filter(s => s.type === '主');
+    if (!ms.length) return '空';
+    const strong = b => b === '旺' || b === '利' || b === '廟';
+    const weak = b => b === '平' || b === '陷';
+    if (ms.every(s => strong(s.brightness))) return '強';
+    if (ms.every(s => weak(s.brightness))) return '弱';
+    return '中';
+  }
+
+  // 逢破（四種）：①煞星單守之宮及其對宮 ②兩煞無制 ③空劫夾 ④空劫對照。煞星暫以羊陀火鈴計（含不含空劫待裁定）
+  function fengPo(c) {
+    const H = helpers(c), res = {};
+    const push = (z, r) => { z = md(z); (res[z] = res[z] || []).includes(r) || res[z].push(r); };
+    for (let z = 0; z < 12; z++) {
+      if (H.majors(z).length) continue;
+      const sh = SHA4.filter(n => H.has(z, n));
+      if (!sh.length) continue;
+      push(z, sh.length >= 2 ? `${sh.join('')}無主星（雙煞無制）` : `${sh[0]}單守`);
+      push(z + 6, `對宮${sh.join('')}單守`);
+    }
+    const kj = kongJie(c);
+    if (kj.type === '夾制') kj.affected.forEach(z => push(z, '空劫夾'));
+    if (kj.type === '交馳') kj.affected.forEach(z => push(z, '空劫對照'));
+    return res;
+  }
+
+  // 同宮雙主星的當家星
+  const STAR_WX = { 紫微: 2, 天機: 0, 武曲: 3, 天同: 4, 廉貞: 1, 天府: 2, 貪狼: 0, 巨門: 4, 天相: 4, 天梁: 2, 七殺: 3, 破軍: 4 }; // 七殺暫金、貪狼暫木
+  const YUAN = { 天府: '太微', 天機: '太微', 天相: '太微', 天梁: '太微', 天同: '太微', 七殺: '太微',
+    紫微: '紫微', 貪狼: '紫微', 武曲: '紫微', 巨門: '紫微', 廉貞: '紫微', 破軍: '紫微', 太陽: '天市', 太陰: '天市' };
+  function dangJia(c, z) {
+    z = md(z);
+    const ms = c.palaces[z].stars.filter(s => s.type === '主').map(s => s.name);
+    if (ms.length !== 2) return null;
+    const [a, b] = ms;
+    const out = (star, how) => ({ stars: ms, star, how });
+    if (ms.includes('太陽') && ms.includes('太陰')) return out(z >= 2 && z <= 7 ? '太陽' : '太陰', '日月晝夜');
+    if (ms.includes('太陰') && ms.includes('天同')) return out(null, '天同太陰，待裁定');
+    const sm = ms.find(n => YUAN[n] === '天市');
+    if (sm) return out(sm, '天市垣為準');
+    const wa = STAR_WX[a], wb = STAR_WX[b];
+    if (wa === wb) {
+      const inZiwei = [10, 11, 0, 1, 2, 3].includes(z);
+      const st = ms.find(n => YUAN[n] === (inZiwei ? '紫微' : '太微'));
+      return out(st || null, st ? `比和，${inZiwei ? '紫微' : '太微'}垣地盤` : '比和，待裁定');
+    }
+    if ((wa + 1) % 5 === wb) return out(b, '相生，被生者');
+    if ((wb + 1) % 5 === wa) return out(a, '相生，被生者');
+    return out(null, '相剋，當家待裁定');
+  }
+
+  // 借星：命、身、兄弟、官祿宮無主星 → 借對宮主星（連四化，不借輔煞）。命宮有昌曲祿羊陀火鈴不借；其他宮此條件是否適用待裁定
+  const NO_BORROW = ['文昌', '文曲', '祿存', '擎羊', '陀羅', '火星', '鈴星'];
+  function borrowStars(c) {
+    const H = helpers(c), list = [];
+    const targets = [['命宮', c.mingGong]];
+    if (c.shenGong !== c.mingGong) targets.push(['身宮', c.shenGong]);
+    for (let z = 0; z < 12; z++) if (['兄弟', '官祿'].includes(H.pn(z))) targets.push([H.pn(z), z]);
+    targets.forEach(([nm, z]) => {
+      if (H.majors(z).length) return;
+      const opp = md(z + 6);
+      const om = H.P(opp).stars.filter(s => s.type === '主').map(s => s.name + (s.hua ? '化' + s.hua : ''));
+      const block = NO_BORROW.filter(n => H.has(z, n));
+      let status, label;
+      if (!om.length) { status = 'none'; label = `${nm}（${ZHI[md(z)]}）無主星，對宮亦無主星`; }
+      else if (block.length && nm === '命宮') { status = 'blocked'; label = `命宮（${ZHI[md(z)]}）無主星，有${block.join('、')}，不借星`; }
+      else if (block.length) { status = 'pending'; label = `${nm}（${ZHI[md(z)]}）無主星，有${block.join('、')}；可否借對宮${om.join('、')}待裁定`; }
+      else { status = 'borrow'; label = `${nm}（${ZHI[md(z)]}）無主星，借對宮${om.join('、')}`; }
+      list.push({ palace: nm, zhi: md(z), from: opp, status, stars: om, label });
+    });
+    return list;
+  }
+
+  const GEJIAO = [0, 3, 6, 9]; // 子午卯酉
+
   function analyze(c) {
     const H = helpers(c), tags = [];
     const add = (cat, key, label, zs) => tags.push({ cat, key, label, zhi: (zs || []).map(md) });
     const ming = c.mingGong;
+
+    // ── 旺弱（占驗派）──
+    const strength = []; for (let z = 0; z < 12; z++) strength.push(strengthOf(c, z));
+    ['強', '中', '弱', '空'].forEach(lv => {
+      const zs = []; for (let z = 0; z < 12; z++) if (strength[z] === lv) zs.push(z);
+      if (zs.length) add('宮強弱', 'strength_' + lv, `${lv}：${zs.map(H.lab).join('、')}`, zs);
+    });
+
+    // ── 命身 ──
+    const shen = c.shenGong;
+    if (shen === ming) add('命身', 'mingshen_same', `命身同宮：${H.lab(ming)}（命身強弱四型不適用）`, [ming]);
+    else {
+      add('命身', 'shen_pos', `身宮在${H.lab(shen)}`, [shen]);
+      const sm = strength[ming], ss = strength[shen];
+      const four = (sm === '強' || sm === '弱') && (ss === '強' || ss === '弱');
+      add('命身', four ? 'mingshen_four' : 'mingshen_other',
+        four ? `命${sm}身${ss}型（命宮${sm}、身宮${ss}）` : `命宮${sm}、身宮${ss}（四型以外）`, [ming, shen]);
+    }
+    if (!H.majors(ming).length) add('命身', 'ming_empty', `命宮無主星${H.majors(shen).length && shen !== ming ? '（身宮有主星）' : ''}`, [ming, shen]);
+
+    // ── 借星 ──
+    const borrow = borrowStars(c);
+    borrow.forEach(b => add('借星', 'borrow_' + b.status, b.label, [b.zhi, b.from]));
+
+    // ── 當家星（同宮雙主星）──
+    const dangjia = [];
+    for (let z = 0; z < 12; z++) {
+      const d = dangJia(c, z); if (!d) continue;
+      dangjia.push({ zhi: z, stars: d.stars, star: d.star, how: d.how });
+      add('當家星', d.star ? 'dangjia' : 'dangjia_pending', `${H.lab(z)}${d.stars.join('')}：${d.star ? d.star + '當家（' + d.how + '）' : d.how}`, [z]);
+    }
+
+    // ── 逢破 ──
+    const fp = fengPo(c);
+    Object.keys(fp).map(Number).sort((x, y) => x - y).forEach(z => add('逢破', 'fengpo', `${H.lab(z)}：${fp[z].join('、')}`, [z]));
+    if (!Object.keys(fp).length) add('逢破', 'fengpo_none', '盤上無逢破宮', []);
+
+    // ── 大限 ──
+    const never = c.daList.filter(d => d.start > 90).map(d => d.zhiIndex);
+    add('大限', 'da_never', `一生走不到的大限宮（90 歲前）：${never.map(z => H.lab(z) + (fp[z] ? '［逢破］' : '')).join('、')}`, never);
+
+    // ── 隔角煞 ──
+    if (GEJIAO.includes(ming)) add('六親', 'gejiao', `隔角煞：命宮在${ZHI[ming]}`, [ming, ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter(z => H.pn(z) === '子女')]);
 
     // ── 空亡 ──
     const kj = kongJie(c);
@@ -1624,7 +1781,8 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
     const ys = H.find('陰煞');
     if (ys >= 0) add('雜曜', 'yinsha', `陰煞：${H.lab(ys)}`, [ys]);
 
-    return { tags, kongjie: { type: kj.type, affected: kj.affected.map(z => ZHI[z]) }, jiekong: jk >= 0 ? ZHI[jk] : null, yinsha: ys >= 0 ? ZHI[ys] : null };
+    return { tags, kongjie: { type: kj.type, affected: kj.affected.map(z => ZHI[z]) }, jiekong: jk >= 0 ? ZHI[jk] : null, yinsha: ys >= 0 ? ZHI[ys] : null,
+      strength, fengpo: fp, dangjia, borrow, neverDaxian: never };
   }
 
   // 行運提示（指定西元年）
@@ -1646,6 +1804,8 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
       if (kj.affected.includes(daZ)) add('大限', 'da_kongjie', `大限命宮落在空劫${kj.type}之宮`, [daZ]);
       if (daZ === jk) add('大限', 'da_jiekong', `大限命宮落在截空宮`, [daZ]);
       if (H.hasAny(daZ, ['七殺', '破軍'])) add('大限', 'da_shapo', `大限命宮見${['七殺', '破軍'].filter(n => H.has(daZ, n)).join('、')}：前五年 ${yr(da.start)}–${yr(da.start + 4)}／後五年 ${yr(da.start + 5)}–${yr(da.end)}`, [daZ]);
+      if (GEJIAO.includes(daZ)) add('大限', 'da_gejiao', `大限命宮在${ZHI[daZ]}：隔角煞（限本大限）`, [daZ]);
+      const fpz = fengPo(c)[daZ]; if (fpz) add('大限', 'da_fengpo', `大限命宮為逢破宮（${fpz.join('、')}）`, [daZ]);
       if (H.has(daZ, '太陰')) add('大限', 'da_taiyin', `大限命宮見太陰：應期偏後五年（${yr(da.start + 5)}–${yr(da.end)}）`, [daZ]);
     }
     add('流年', 'ln_ming', `流年命宮：${H.lab(lnZ)}（${year}，虛歲${age}）`, [lnZ]);
@@ -1671,12 +1831,12 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
     return { year, age, daxian: da ? { zhi: ZHI[daZ], start: da.start, end: da.end } : null, liunianZhi: ZHI[lnZ], items };
   }
 
-  return { analyze, luck, kongJie };
+  return { analyze, luck, kongJie, strengthOf, fengPo, dangJia, borrowStars };
 }));
 
 </script>
 <script>
-const TOOL_VERSION = '1.10.0';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
+const TOOL_VERSION = '1.11.0';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
 const E = window.ziweiEngine;
 const ZS = window.ziweiStructure;   // 結構標記（只算結構、不寫斷語）
 const $ = id => document.getElementById(id);
@@ -1919,7 +2079,7 @@ function render(){
   const starHTML=s=>{
     const cls=(s.name==='截空')?'sha':(TYPE_CLS[s.type]||'misc');
     let h=`<span class="star ${cls}"><span class="vn">${s.name}</span>`;
-    if(s.brightness) h+=`<span class="bri">${s.brightness}</span>`;
+    if(s.brightness) h+=`<span class="bri"${s.brightness==='？'?' title="星剋地支，旺弱級別待裁定"':''}>${s.brightness}</span>`;
     const hb=huaBadges(s.name); if(hb) h+=`<span class="hus">${hb}</span>`;
     h+='</span>';
     return h;
@@ -1933,6 +2093,7 @@ function render(){
   board.classList.toggle('dense', ['流月盤','流日盤','流時盤'].includes(pt));
   requestAnimationFrame(fitBoard);
 
+  const ZS_CELL = ZS ? (()=>{ const st=[]; for(let z=0;z<12;z++) st.push(ZS.strengthOf(c,z)); return {strength:st, fengpo:ZS.fengPo(c)}; })() : null;
   for(let z=0;z<12;z++){
     const p=c.palaces[z];
     const cell=document.createElement('div');
@@ -1951,6 +2112,8 @@ function render(){
     let tag='';
     if(p.isMing) tag+='<span class="tag ming">命</span>';
     if(p.isShen) tag+='<span class="tag shen">身</span>';
+    if(ZS_CELL){ const lv=ZS_CELL.strength[z]; tag+=`<span class="tag qr q-${lv}" title="宮強弱（占驗派定義 B）">${lv}</span>`;
+      if(ZS_CELL.fengpo[z]) tag+=`<span class="tag po" title="逢破：${ZS_CELL.fengpo[z].join('、')}">破</span>`; }
     // 運限宮名：大限綠、小限藍（隨選擇即時重算；大命/小命即為運限命宮所在）
     // 運限宮名角色標籤（每個非生年層各一個：大綠/小藍/流紫/月日時）
     const roleChips=A.layers.filter(L=>L.zhi>=0)
@@ -2046,7 +2209,7 @@ function renderStructure(){
   if(!ZS||!CHART){ sc.classList.add('hidden'); lc.classList.add('hidden'); return; }
   const st=ZS.analyze(CHART), y=luckYear(), lk=ZS.luck(CHART,y);
   sc.innerHTML=`<h3>結構標記</h3>`+structList(st.tags)+
-    `<div class="sc-foot">只標盤面結構，點選可在盤上框出相關宮位。判讀依占驗派研究整理，斷語不在此顯示。</div>`;
+    `<div class="sc-foot">只標盤面結構，點選可在盤上框出相關宮位。判讀依占驗派研究整理，斷語不在此顯示。<br>旺弱：十二主星用五行旺弱法（七殺暫以金、貪狼暫以木；星剋地支標「？」待裁定），太陽太陰用晝夜旺陷。宮強弱採定義 B（全旺利＝強、全平陷＝弱、混合或含「？」＝中、無主星＝空）。逢破的煞星暫以羊陀火鈴計。</div>`;
   lc.innerHTML=`<h3>行運提示<span class="yr">${y} 年・虛歲 ${lk.age}</span></h3>`+structList(lk.items)+
     `<div class="sc-foot">年份取「流年盤」選定的年，未勾流年時取基準年。標「候選」者為待裁定的讀法。</div>`;
   sc.classList.remove('hidden'); lc.classList.remove('hidden');
@@ -2128,7 +2291,7 @@ function syncAllCustom(){ document.querySelectorAll('select').forEach(s=>s._csSy
 /* ========== 存檔 / 讀檔（xiaoliu.ziwei-chart/v2）========== */
 const PALACE_FULL={命宮:'命宮',兄弟:'兄弟宮',夫妻:'夫妻宮',子女:'子女宮',財帛:'財帛宮',疾厄:'疾厄宮',遷移:'遷移宮',交友:'交友宮',官祿:'官祿宮',田宅:'田宅宮',福德:'福德宮',父母:'父母宮'};
 const TYPE_EXPORT={主:'main',煞:'sha',輔:'minor',雜:'minor'};
-const BRIGHT_MAP={廟:'廟',旺:'旺',利:'利',陷:'陷',平:'平',得:'利',不:'閒',地:'利',弱:'平'};
+const BRIGHT_MAP={廟:'廟',旺:'旺',利:'利',陷:'陷',平:'平',得:'利',不:'閒',地:'利',弱:'平','？':'未定'}; // v1.11 起主星亮度為占驗派旺弱（旺／利／平／陷／未定）
 const SIHUA_MAP={祿:'化祿',權:'化權',科:'化科',忌:'化忌','':null};
 const STAR_EXPORT_NAME={}; // 六煞之空星依本工具用「地空」（解盤 skill 已對齊地空）
 // 煞星亮度（通行表，待核對）子丑寅卯辰巳午未申酉戌亥
@@ -2223,6 +2386,12 @@ function buildExport(){
     const br=zs=>zs.map(z=>E.ZHI[z]);
     out.structure={ version:'zw-structure/1',
       kongjie:st.kongjie, jiekong:st.jiekong, yinsha:st.yinsha,
+      brightnessRule:'zhanyan-wuxing/1',
+      strength:Object.fromEntries(st.strength.map((v,z)=>[E.ZHI[z],v])),
+      fengpo:Object.fromEntries(Object.keys(st.fengpo).map(z=>[E.ZHI[z],st.fengpo[z]])),
+      dangjia:st.dangjia.map(d=>({branch:E.ZHI[d.zhi],stars:d.stars,star:d.star,rule:d.how})),
+      borrow:st.borrow.map(b=>({palace:b.palace,branch:E.ZHI[b.zhi],status:b.status,stars:b.stars})),
+      neverDaxian:br(st.neverDaxian),
       tags:st.tags.map(t=>({cat:t.cat,key:t.key,label:t.label,branches:br(t.zhi)})),
       luck:{year:lk.year,age:lk.age,daxian:lk.daxian,liunianBranch:lk.liunianZhi,
         items:lk.items.map(t=>({cat:t.cat,key:t.key,label:t.label,branches:br(t.zhi)}))} };

@@ -218,7 +218,7 @@
   }
 
   // ---- 14主星 廟旺利陷亮度表（子..亥）-----------------------------------------
-  // 採通行版本（紫微斗數全書系統），流派略有出入，畫面標註「亮度僅供核對」。
+  // 通行版本（紫微斗數全書系統）。v1.11 起畫面改顯示占驗派旺弱，本表僅保留為 brightnessStd 供核對。
   // 等級：廟 旺 得 利 平 不 陷（天相卯酉依占驗派標「弱」）
   const BRIGHTNESS = {
     紫微: ['平', '廟', '廟', '旺', '陷', '旺', '廟', '廟', '旺', '平', '陷', '旺'],
@@ -237,9 +237,34 @@
     破軍: ['廟', '旺', '得', '陷', '旺', '平', '廟', '旺', '得', '陷', '旺', '平']
   };
 
-  function brightnessOf(star, zhiIndex) {
+  // 通行表（保留供核對，輸出為 brightnessStd）
+  function brightnessStdOf(star, zhiIndex) {
     const row = BRIGHTNESS[star];
     return row ? row[zhiIndex] : '';
+  }
+
+  // ---- 占驗派旺弱（v1.11）-------------------------------------------------------
+  // 十二主星：五行旺弱法——地支生星＝旺（廟旺）、同五行＝利、星生地支＝平、地支剋星＝陷；
+  //   星剋地支的級別未定 → 標「？」。七殺（金帶火）、貪狼（木根水）取哪個五行待裁定：暫以本五行（七殺金、貪狼木）計，
+  //   與研究筆記實盤統計的口徑一致。
+  // 太陽、太陰：晝夜旺陷——太陽寅～未旺、申～丑陷；太陰申～丑旺、寅～未陷。
+  const WX = ['木', '火', '土', '金', '水'];
+  const ZHI_WX = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4]; // 子..亥 地支五行（WX 索引）
+  const STAR_WX = { 紫微: [2], 天機: [0], 武曲: [3], 天同: [4], 廉貞: [1], 天府: [2],
+    貪狼: [0], 巨門: [4], 天相: [4], 天梁: [2], 七殺: [3], 破軍: [4] }; // 七殺、貪狼暫取本五行
+  const WANG_UNDECIDED = '？';
+  function wxRelBright(sw, zw) {
+    if (sw === zw) return '利';
+    if ((zw + 1) % 5 === sw) return '旺';   // 地支生星
+    if ((sw + 1) % 5 === zw) return '平';   // 星生地支
+    if ((zw + 2) % 5 === sw) return '陷';   // 地支剋星
+    return WANG_UNDECIDED;                   // 星剋地支（未定）
+  }
+  function brightnessOf(star, zhiIndex) {
+    if (star === '太陽') return (zhiIndex >= 2 && zhiIndex <= 7) ? '旺' : '陷';
+    if (star === '太陰') return (zhiIndex >= 2 && zhiIndex <= 7) ? '陷' : '旺';
+    const els = STAR_WX[star];
+    return els ? wxRelBright(els[0], ZHI_WX[zhiIndex]) : '';
   }
 
   // ---- 主流程 -----------------------------------------------------------------
@@ -388,7 +413,7 @@
     put('陰煞', ((2 - 2 * (monthForChart - 1)) % 12 + 12) % 12, '雜');
 
     NOTES.push('【火鈴】採中州派三合局起例，全書派鈴星起法略異，請核對。');
-    NOTES.push('【亮度】14主星廟旺利陷採通行表，僅供參考核對；天相卯酉依占驗派「只有旺弱、無落陷」標「弱」。');
+    NOTES.push('【旺弱】採占驗派：十二主星依五行旺弱法（地支生星＝旺、同＝利、星生支＝平、支剋星＝陷；星剋地支未定者標「？」；七殺暫以金、貪狼暫以木），太陽太陰依晝夜旺陷。通行亮度表保留於 brightnessStd。');
     NOTES.push('【截空・陰煞】截空依年干截路空亡，占驗派每盤只取一宮（陽干取陽支、陰干取陰支，取位待核對）；陰煞依生月（正寅二子三戌四申五午六辰循環）。');
     NOTES.push('【四化】生年／大限／小限四化共用同一張十干四化表，採占驗派（范振木〈祿存擎羊陀羅及四化位置圖〉：甲干文曲科、辛干武曲科、壬干天府科、庚干太陽祿武曲權天同科天相忌；戊干化科取右弼）。');
 
@@ -447,6 +472,7 @@
       palaces[s.zhi].stars.push({
         name: name, type: s.type,
         brightness: s.type === '主' ? brightnessOf(name, s.zhi) : '',
+        brightnessStd: s.type === '主' ? brightnessStdOf(name, s.zhi) : '',
         hua: huaMap[name] || ''
       });
     });
@@ -485,6 +511,7 @@
     computeChart: computeChart,
     solarToLunar: solarToLunar, lunarToSolar: lunarToSolar, lunarMonthLen: lunarMonthLen, leapMonthOf: leapMonthOf,
     siHuaByGan: siHuaByGan, huaTextOf: huaTextOf, liuNian: liuNian,
+    brightnessOf: brightnessOf, brightnessStdOf: brightnessStdOf, STAR_WX: STAR_WX, ZHI_WX: ZHI_WX, WX: WX,
     GAN: GAN, ZHI: ZHI, ZODIAC: ZODIAC, HOUR_LABEL: HOUR_LABEL, PALACE_NAMES: PALACE_NAMES
   };
 }));
