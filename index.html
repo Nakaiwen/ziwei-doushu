@@ -420,15 +420,81 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
   .board.v .star-row{gap:2px 1px;}
   .cell .fr{flex-direction:column;align-items:flex-end;gap:0;line-height:1.15;}
 }
+
+/* ===== v1.12 簡潔版面：一屏方盤、收合表單 ===== */
+.tool-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.tool-row .btn-ghost{padding:5px 6px;font-size:0.76rem;letter-spacing:0.02em;}
+body{max-width:none;padding:10px 16px 40px;}
+.hdr{display:flex;align-items:baseline;gap:12px;margin:0 0 8px 2px;}
+.hdr h1{font-size:1.15rem;letter-spacing:0.16em;margin:0;text-align:left;}
+.hdr .subtitle{margin:0;font-size:0.74rem;letter-spacing:0.08em;text-align:left;}
+.hdr .subtitle::after{display:none;}
+.layout{grid-template-columns:300px minmax(0,1fr);gap:14px;}
+.side{top:10px;gap:10px;max-height:calc(100vh - 20px);}
+.input-card{padding:12px 14px;}
+.input-sum{display:none;}
+.input-card.collapsed .input-grid,.input-card.collapsed #go{display:none;}
+.input-card.collapsed .input-sum{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;cursor:pointer;font-family:var(--font-serif);}
+.input-sum b{font-size:1.05rem;color:var(--strong);letter-spacing:0.08em;}
+.input-sum span{font-size:0.82rem;color:var(--text);}
+.input-sum em{font-style:normal;margin-left:auto;font-size:0.76rem;color:var(--gold);border-bottom:1px dashed var(--gold);}
+.input-card.collapsed .btn-row{margin-top:8px;}
+.input-card.collapsed .btn-row button{flex:1;padding:5px 8px;font-size:0.78rem;}
+.info-card{padding:12px 14px;}
+.info-card h3{font-size:1.02rem;}
+.main .topbar{padding:5px 10px;gap:6px 8px;margin-bottom:8px;border-radius:8px;}
+.main .topbar .btn-ghost{padding:4px 9px;font-size:0.76rem;}
+.main .topbar .now{font-size:0.9rem;}
+.pan-radios label{font-size:0.82rem;}
+/* 方盤：固定正方形，字級隨盤面大小縮放 */
+.board.fit{aspect-ratio:auto;grid-template-rows:repeat(4,minmax(0,1fr));grid-template-columns:repeat(4,minmax(0,1fr));margin:0 auto;}
+.board.fit .cell{min-height:0;overflow:hidden;padding:clamp(3px,0.7cqw,6px) clamp(3px,0.8cqw,7px) 2px;}
+.board.fit .center{min-height:0;overflow:hidden;contain:size;}
+.board.v .star .vn{writing-mode:horizontal-tb;width:1.02em;white-space:normal;word-break:break-all;line-height:1.08;text-align:center;letter-spacing:0;}
+.board.v .hua{writing-mode:horizontal-tb;width:1.15em;white-space:normal;word-break:break-all;line-height:1.05;text-align:center;}
+.board.fit.v .hus{max-width:none;flex-wrap:nowrap;}
+.board.fit .star,.board.fit .star .vn,.board.fit .bri,.board.fit .hua,.board.fit .hus,.board.fit .cell .footer{flex-shrink:0;}
+.board.fit .star-row.majors .star{font-size:clamp(0.72rem,2.6cqw,1.3rem);}
+.board.fit .star-row.lucky .star{font-size:clamp(0.6rem,1.95cqw,1rem);}
+.board.fit .star-row.minor .star,.board.fit .star-row.flow .star{font-size:clamp(0.5rem,1.5cqw,0.8rem);}
+.board.fit .star-row.majors .bri{font-size:clamp(0.5rem,1.45cqw,0.78rem);}
+.board.fit .hua{font-size:clamp(0.5rem,1.45cqw,0.78rem);}
+.board.fit .cell .pname{font-size:clamp(0.6rem,1.6cqw,0.82rem);}
+.board.fit .cell .pname .tag{font-size:clamp(0.45rem,1.15cqw,0.6rem);}
+.board.fit .cell .fr,.board.fit .cell .gz,.board.fit .cell .fr .dx2{font-size:clamp(0.45rem,1.15cqw,0.62rem);}
+.board.fit .center .row{font-size:clamp(0.58rem,1.5cqw,0.76rem);}
+.board.fit .center h3{font-size:clamp(0.8rem,2.2cqw,1.15rem);}
+.board.fit .star-row{gap:1px clamp(3px,0.9cqw,9px);}
+.board.fit.v .star-row{gap:clamp(2px,0.4cqw,4px) clamp(1px,0.3cqw,3px);}
+@media(max-width:980px){
+  body{padding:8px 8px 40px;}
+  .layout{display:flex;flex-direction:column;gap:10px;}
+  .side{display:contents;}
+  .side .input-card{order:1;width:100%;}
+  .tool-row{order:7;width:100%;}
+  .side>.info-card{width:100%;}
+  .main{order:2;width:100%;}
+  #info{order:3;} #starInfo{order:4;} #structCard{order:5;} #luckCard{order:6;}
+  .main .topbar{gap:4px 6px;}
+  .pan-group .pan-lbl{display:none;}
+}
+@media(max-width:560px){
+  .board.fit.multi .cell .fr{display:none;}
+  .board.fit .cell .prole{font-size:0.5rem;padding:0 1px;line-height:1.15;}
+  .board.fit .cell .footer{line-height:1.1;padding-top:0;}
+  .board.fit .stars{gap:1px;}
+  .board.fit .cell .pname .tag{font-size:0.48rem;padding:0 1px;margin-left:1px;}
+  .board.fit .cell{padding:2px 2px 1px;}
+}
 </style>
 </head>
 <body>
-<h1>紫微斗數盤</h1>
-<div class="subtitle" id="subtitle">小六太乙 · 紫微排盤工具</div>
+<header class="hdr"><h1>紫微斗數盤</h1><div class="subtitle" id="subtitle">小六太乙 · 占驗派排盤工具</div></header>
 
 <div class="layout">
 <aside class="side">
-<div class="input-card">
+<div class="input-card" id="inputCard">
+  <div class="input-sum" id="inputSum" title="點一下修改生辰"></div>
   <div class="input-grid">
     <div class="field"><label>姓名</label><input id="name" value="Nakai"></div>
     <div class="field"><label>性別</label>
@@ -464,13 +530,18 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
   </div>
   <div class="btn-row">
     <button class="btn-primary" id="go">排　盤</button>
-    <button class="btn-ghost" id="saveBtn">存檔 JSON</button>
+    <button class="btn-ghost" id="saveBtn" title="輸出 xiaoliu.ziwei-chart/v2，含占驗派結構與逐年運限，供占驗派解盤技能讀取">存檔 JSON</button>
     <button class="btn-ghost" id="loadBtn">讀檔 JSON</button>
     <input type="file" id="fileInput" accept="application/json,.json" style="display:none">
-    <span style="font-size:0.74rem;color:var(--muted)">存檔輸出 xiaoliu.ziwei-chart/v2（含 structure 結構標記欄位），可供解盤工具讀取（讀檔相容 v1）。</span>
   </div>
 </div>
 
+<div class="tool-row" id="toolRow">
+  <button class="btn-ghost" id="energyBtn">📈 本月能量</button>
+  <button class="btn-ghost" id="daenBtn">🗺️ 大限能量</button>
+  <button class="btn-ghost" id="lifeBtn">📉 一生流年能量</button>
+  <button class="btn-ghost" id="nodeBtn">🗓️ 人生三表</button>
+</div>
 <div id="info" class="info-card hidden"></div>
 <div id="starInfo" class="info-card star-card hidden"></div>
 <div id="structCard" class="info-card struct-card hidden"></div>
@@ -514,15 +585,9 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
     <span class="muted-inline" id="flInfo"></span>
   </span>
   <span class="vr"></span>
-  <button class="btn-ghost" id="prevHour">‹ 上一個時辰</button>
-  <button class="btn-ghost" id="nextHour">下一個時辰 ›</button>
-  <span class="vr"></span>
+  <button class="btn-ghost" id="prevHour" title="上一個時辰">‹ 時辰</button>
+  <button class="btn-ghost" id="nextHour" title="下一個時辰">時辰 ›</button>
   <button class="btn-ghost" id="starDirBtn" title="切換星曜直排／橫排">直排</button>
-  <div class="topbar-break"></div>
-  <button class="btn-ghost" id="energyBtn">📈 本月能量</button>
-  <button class="btn-ghost" id="daenBtn">🗺️ 大限能量</button>
-  <button class="btn-ghost" id="lifeBtn">📉 一生流年能量</button>
-  <button class="btn-ghost" id="nodeBtn">🗓️ 人生三表</button>
 </div>
 
 <div id="board" class="board hidden"></div>
@@ -1836,7 +1901,7 @@ table.node tr.drill-row td{background:#fbf6ea;padding:9px 12px;}
 
 </script>
 <script>
-const TOOL_VERSION = '1.11.0';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
+const TOOL_VERSION = '1.12.0';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
 const E = window.ziweiEngine;
 const ZS = window.ziweiStructure;   // 結構標記（只算結構、不寫斷語）
 const $ = id => document.getElementById(id);
@@ -1848,17 +1913,17 @@ function syncStarDirBtn(){ const b=document.getElementById('starDirBtn'); if(b) 
 document.addEventListener('DOMContentLoaded',syncStarDirBtn); syncStarDirBtn();
 // 桌機：方盤邊長＝min(右欄寬, 視窗高 − 盤上緣 − 留白)，讓整張盤一屏看完
 function fitBoard(){
-  const b=document.getElementById('board'); if(!b) return;
-  if(window.innerWidth<=980 || b.classList.contains('hidden')){ b.style.width=''; b.classList.remove('fit'); return; }
-  b.style.width=''; b.classList.remove('fit');
+  // v1.12：方盤一律正方形，邊長＝欄寬與「視窗剩餘高度」取小，整張盤不必捲動即可看完
+  const b=document.getElementById('board'); if(!b||b.classList.contains('hidden')) return;
   const colW=b.parentElement.clientWidth;
-  const top=b.getBoundingClientRect().top+window.scrollY;
-  const avail=window.innerHeight-top-14;
-  const side=Math.max(520,Math.min(colW,avail));
-  let w=side;
-  const apply=x=>{ b.style.width=x+'px'; b.style.setProperty('--cellH',Math.floor((x-4)/4)+'px'); };
-  b.classList.add('fit'); apply(w);
-  for(let i=0;i<4 && b.offsetHeight>avail && w>520;i++){ w=Math.max(520,w-(b.offsetHeight-avail)-4); apply(w); } // 內容撐高時再收邊長
+  let side=colW;
+  if(window.innerWidth>980){
+    const top=b.getBoundingClientRect().top+window.scrollY;
+    side=Math.min(colW, window.innerHeight-top-10);
+  }
+  side=Math.max(320, Math.floor(side));
+  b.classList.add('fit');
+  b.style.width=side+'px'; b.style.height=side+'px';
 }
 window.addEventListener('resize',()=>{ clearTimeout(window.__fbT); window.__fbT=setTimeout(fitBoard,80); });
 document.getElementById('starDirBtn').onclick=()=>{
@@ -2091,6 +2156,7 @@ function render(){
   const board=$('board'); board.innerHTML=''; board.classList.remove('hidden');
   board.classList.toggle('v', STAR_DIR==='v');
   board.classList.toggle('dense', ['流月盤','流日盤','流時盤'].includes(pt));
+  board.classList.toggle('multi', A.layers.filter(L=>L.zhi>=0).length>1);
   requestAnimationFrame(fitBoard);
 
   const ZS_CELL = ZS ? (()=>{ const st=[]; for(let z=0;z<12;z++) st.push(ZS.strengthOf(c,z)); return {strength:st, fengpo:ZS.fengPo(c)}; })() : null;
@@ -2156,9 +2222,11 @@ function render(){
   center.innerHTML=
     `<h3 class="nm">${$('name').value||'命主'}</h3>`+
     `<div class="sub">${c.juName}　${c.yinYangGender}</div>`+
+    `<div class="row"><span>農曆</span><span>${c.lunarText}</span></div>`+
+    `<div class="row"><span>命宮／身宮</span><span>${E.ZHI[c.mingGong]}／${E.ZHI[c.shenGong]}（${pName(c.shenGong)}）</span></div>`+
+    `<div class="row"><span>命主／身主</span><span>${c.mingZhu}／${c.shenZhu}</span></div>`+
     `<div class="row"><span>盤別</span><span style="color:var(--gold);font-weight:600">${A.panLabel}</span></div>`+
-    (A.rows||`<div class="row"><span>生年四化</span><span>${huaTxt}</span></div>`)+
-    `<div class="fnbtns"><button>功能</button><button>讚歎</button><button>主畫面</button><button>批註</button></div>`;
+    (A.rows||`<div class="row"><span>生年四化</span><span>${huaTxt}</span></div>`);
   board.appendChild(center);
 
   // 法派註 + 圖例
@@ -2219,6 +2287,15 @@ function renderStructure(){
     if(li){ li.classList.add('on'); hlCells(li.dataset.z.split(',').map(Number)); } else STRUCT_SEL=null; }
 }
 
+// v1.12：排盤後收合生辰表單，只留一行摘要；點摘要展開修改
+function updateInputSum(collapse){
+  const card=$('inputCard'), sum=$('inputSum'); if(!card||!sum||!CHART) return;
+  const i=CHART.input, nm=$('name').value||'命主';
+  sum.innerHTML=`<b>${nm}</b><span>${i.solarYear}/${i.solarMonth}/${i.solarDay} ${E.ZHI[i.hourBranch]}時・${CHART.genderText}</span><em>修改</em>`;
+  if(collapse) card.classList.add('collapsed');
+  requestAnimationFrame(fitBoard);
+}
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#inputSum')){ $('inputCard').classList.remove('collapsed'); requestAnimationFrame(fitBoard); } });
 function compute(){
   if(!ENGINE_OK) return; // 引擎未載入：頂端已顯示紅色提示，靜默返回、不反覆跳錯誤視窗
   const o={
@@ -2254,6 +2331,7 @@ function compute(){
     if(!$('flDay').value)   $('flDay').value=today.getDate();
     render();
     syncAllCustom();
+    updateInputSum(true);
   }catch(err){ alert('排盤失敗：'+err.message); console.error(err); }
 }
 
@@ -2355,6 +2433,12 @@ function buildExport(){
   const c=CHART, inp=c.input, hb=inp.hourBranch;
   const isLateZi = hb===0 ? $('lateZi').checked : false;
   const solarTime = (hb===0 && isLateZi) ? '23:30' : HOUR_REP[hb];
+  const ZST=ZS?ZS.analyze(c):null;
+  const starZhi={}; c.palaces.forEach(p=>p.stars.forEach(s=>{ starZhi[s.name]=p.zhiIndex; }));
+  // 某天干的四化 → {祿:{star,branch,palace}, 權…}（單字鍵，與全專案 sihua 一致）；星不在盤上時 branch 為 null
+  const flyHua=g=>{ const m=E.siHuaByGan(g), o={};
+    Object.keys(m).forEach(st=>{ const z=starZhi[st]; o[m[st]]={star:st,branch:z==null?null:E.ZHI[z],palace:z==null?null:PALACE_FULL[c.palaces[z].palaceName]}; });
+    return o; };
   const palaces=[];
   for(let z=0;z<12;z++){
     const p=c.palaces[z];
@@ -2362,11 +2446,24 @@ function buildExport(){
       let b=null;
       if(s.type==='主') b=BRIGHT_MAP[s.brightness]||null;
       else if(s.type==='煞') b=(SHA_BRIGHT[s.name]?SHA_BRIGHT[s.name][z]:null);
-      return { name:STAR_EXPORT_NAME[s.name]||s.name, type:TYPE_EXPORT[s.type], brightness:b, sihua:SIHUA_MAP[s.hua||''] };
+      const o={ name:STAR_EXPORT_NAME[s.name]||s.name, type:TYPE_EXPORT[s.type], brightness:b, sihua:SIHUA_MAP[s.hua||''] };
+      if(s.type==='主' && s.brightnessStd) o.brightnessStd=s.brightnessStd; // 通行表，僅供核對
+      return o;
     });
-    palaces.push({ branch:p.zhi, stem:p.gan, palaceName:PALACE_FULL[p.palaceName], isBodyPalace:!!p.isShen, stars:stars });
+    const pp={ branch:p.zhi, stem:p.gan, palaceName:PALACE_FULL[p.palaceName], isBodyPalace:!!p.isShen, stars:stars };
+    if(ZST){ pp.strength=ZST.strength[z]; pp.fengpo=ZST.fengpo[z]||[]; }
+    pp.stemSihua=flyHua(p.ganIndex); // 宮干四化與落宮（飛化）
+    palaces.push(pp);
   }
-  const decades=c.daList.map((d,i)=>({ order:i+1, ageRange:`${d.start}-${d.end}`, palaceBranch:d.zhi, palaceName:PALACE_FULL[d.palaceName] }));
+  const by=c.lunarBirthYear;
+  const decades=c.daList.map((d,i)=>({ order:i+1, ageRange:`${d.start}-${d.end}`, yearRange:`${by+d.start-1}-${by+d.end-1}`,
+    palaceBranch:d.zhi, palaceStem:d.gan, palaceName:PALACE_FULL[d.palaceName], sihua:flyHua(d.ganIndex),
+    reachable:d.start<=90 }));
+  // 逐年運限索引（虛歲 1–100）：流年命宮、流年四化、小限宮、所在大限
+  const years=[];
+  for(let a=1;a<=100;a++){ const y=by+a-1, L=E.liuNian(y), xz=xiaoZhiOf(a), di=c.daList.findIndex(d=>a>=d.start&&a<=d.end);
+    years.push({ age:a, year:y, stemBranch:L.ganZhi, liunianBranch:L.zhiChar, liunianSihua:flyHua(L.gan),
+      xiaoxianBranch:E.ZHI[xz], xiaoxianPalace:PALACE_FULL[c.palaces[xz].palaceName], daxianOrder:di>=0?di+1:null }); }
   const out={
     schema:'xiaoliu.ziwei-chart/v2', exportedAt:isoNow(),
     meta:{
@@ -2375,9 +2472,18 @@ function buildExport(){
       lunarDate:`${c.yearGanZhi}年${c.lunar.isLeap?'閏':''}${c.lunar.lMonth}月${c.lunar.lDay}日`,
       isLeapMonth:!!c.lunar.isLeap, hourBranch:E.ZHI[hb], isLateZi:isLateZi,
       yinYangGender:c.yinYangGender, fiveElementBureau:c.juName,
-      mingGong:E.ZHI[c.mingGong], shenGong:E.ZHI[c.shenGong]
+      mingGong:E.ZHI[c.mingGong], shenGong:E.ZHI[c.shenGong],
+      lunarBirthYear:by, yearStemBranch:c.yearGanZhi, mingZhu:c.mingZhu, shenZhu:c.shenZhu,
+      daxianDirection:c.forward?'順':'逆', daxianStartAge:c.ju,
+      xiaoxianStart:E.ZHI[c.xiaoStart], xiaoxianDirection:c.xiaoForward?'順':'逆', ageSystem:'虛歲'
     },
-    palaces:palaces, decades:decades
+    rules:{ school:'占驗派', toolVersion:TOOL_VERSION,
+      sihuaTable:'占驗派十干表（甲科文曲、庚祿太陽權武曲科天同忌天相、辛科武曲、壬科天府）',
+      brightness:'主星 brightness＝占驗派旺弱：十二主星五行旺弱法（七殺暫金、貪狼暫木；星剋地支＝未定），太陽太陰晝夜旺陷；brightnessStd＝通行表僅供核對；煞星 brightness 仍為通行表',
+      palaceStrength:'定義 B：全旺利＝強、全平陷＝弱、混合或含未定＝中、無主星＝空',
+      fengpo:'煞星單守之宮及對宮、雙煞無制、空劫夾、空劫對照；煞星暫以羊陀火鈴計',
+      pending:['星剋地支級別','七殺貪狼取哪個五行','相剋時誰當家','天同太陰當家','逢破煞星含不含空劫','身宮兄弟官祿宮有昌曲祿羊陀火鈴時可否借星'] },
+    palaces:palaces, decades:decades, years:years
   };
   const chain=currentChain();
   if(chain && Object.keys(chain).length) out.layers=chain;
