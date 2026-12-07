@@ -650,7 +650,7 @@ body{max-width:none;padding:10px 16px 40px;}
   <div class="energy-foot">「盤面結構視角」，非定數：① 亮度化解先決（廟旺主星把凶降級）② 凶必帶化解與方向，未來凶不渲染、不做災難倒數 ③ 車／破財／手術等領域分辨需脈絡，標「需脈絡判定」、不武斷 ④ 已過列作印證、未來吉年作把握。本表僅供功課參考，不替你做人生決定。</div>
 </div>
 
-<div class="notes hidden" id="notes"></div>
+<div class="notes hidden" id="notes" style="display:none"></div>
 </main>
 </div>
 
@@ -1901,7 +1901,7 @@ body{max-width:none;padding:10px 16px 40px;}
 
 </script>
 <script>
-const TOOL_VERSION = '1.12.0';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
+const TOOL_VERSION = '1.12.1';   // 版號（單一來源）：修錯誤跳 patch、加功能跳 minor、破壞性改動跳 major
 const E = window.ziweiEngine;
 const ZS = window.ziweiStructure;   // 結構標記（只算結構、不寫斷語）
 const $ = id => document.getElementById(id);
@@ -2229,29 +2229,6 @@ function render(){
     (A.rows||`<div class="row"><span>生年四化</span><span>${huaTxt}</span></div>`);
   board.appendChild(center);
 
-  // 法派註 + 圖例
-  const n=$('notes'); n.classList.remove('hidden');
-  n.innerHTML=`<h4>排盤說明 · 採用法派</h4><ul>`+
-    c.notes.map(x=>`<li>${x}</li>`).join('')+
-    `<li>【運限四化】流年/流月/流日/流時四化取對應的「八字四柱天干」（年柱/月柱/日柱/時柱，月柱依節氣、時柱依五鼠遁）；<b>大限、小限</b>則取「該運限命宮的宮干」起四化。深層盤（流月/日/時）的四化鏈為完整累進：生年＋大限＋<b>小限</b>＋流年＋流月＋…。起小限採通行「依年支固定起宮、男順女逆」法，待核對。流月/日/時命宮位置由「斗君法」順推（太歲宮逆生月、順生時定斗君，用農曆月日）。</li>`+
-    `</ul>`+
-    `<div class="legend">`+
-    `<span><i class="dot" style="background:var(--major)"></i>主星</span>`+
-    `<span><i class="dot" style="background:var(--aux)"></i>六吉</span>`+
-    `<span><i class="dot" style="background:var(--sha)"></i>六凶</span>`+
-    `<span><i class="dot" style="background:var(--misc)"></i>雜曜</span>`+
-    `<span><i class="dot" style="background:var(--hua-lu)"></i>祿</span>`+
-    `<span><i class="dot" style="background:var(--hua-quan)"></i>權</span>`+
-    `<span><i class="dot" style="background:var(--hua-ke)"></i>科</span>`+
-    `<span><i class="dot" style="background:var(--hua-ji)"></i>忌</span>`+
-    `</div>`+
-    `<div class="legend" style="margin-top:6px">四化標記（顏色=祿權科忌，字首=層級）：`+
-    `${huaBadge('','祿')}生年　${huaBadge('限','權')}大限　${huaBadge('小','科')}小限　`+
-    `${huaBadge('流','忌')}流年　${huaBadge('月','祿')}流月　${huaBadge('日','權')}流日　${huaBadge('時','科')}流時</div>`+
-    `<div class="legend" style="margin-top:6px">宮名角色：`+
-    `<span class="prole da">大</span>大限　<span class="prole xiao">小</span>小限　`+
-    `<span class="prole liu">流</span>流年　<span class="prole yue">月</span>流月　<span class="prole ri">日</span>流日　<span class="prole shi">時</span>流時　｜　`+
-    `<span class="star flow" style="font-family:var(--font-serif)">流曜</span>流年諸星</div>`;
 }
 
 /* ========== 結構標記／行運提示（v1.10）========== */
